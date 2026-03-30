@@ -1,0 +1,63 @@
+Standard CR - CHG0126721 -- INC2280016/05052017 – NON-PROD
+
+
+[4:16 PM] Bhagyashree Behera (CW)
+timedatectl | grep 'Time zone'
+[4:18 PM] Bhagyashree Behera (CW)
+/u01/app/grid/19.3.0/crs/install
+
+Hello Team,.
+Request to change in time for servers from CST to EST.
+Please check the below servers Time Zone and change all the servers which are in to CST.
+
+DB server : tsbf871403001.jdadelivers.com/TSG48CGE
+
+Implementation Steps:
+(1)Connect to the server
+
+(2)Check HAS and services status using beow query.
+
+crsctl check has
+crsctl status res -t
+
+3) Bring down the services using below query
+crsctl stop has
+
+4) Once unix team change the time zone validated the timezone change is reflecting in DB server using below command.
+
+select current_date, sysdate from dual;
+
+If timezone is not changed that change the timezone details in below location.
+Take backup of this below file.
+
+On tsbf871403001:
+
+(Check the env file user only in root)
+cp /u01/app/grid/19.3.0/crs/install/s_crsconfig_tsbf871403001_env.txt  /u01/app/grid/19.3.0/crs/install/s_crsconfig_tsbf871403001_env.txt
+
+/u01/app/grid/19.3.0/crs/install/s_crsconfig_tsbf871403001_env.txt
+
+TZ=EST
+
+
+5) Reboot the cluster and validate the timezone changed in DB level using below query.
+select current_date, sysdate from dual
+
+Verification steps: Using the below query
+select current_date, sysdate from dual
+
+Test Results:
+Na as its test env
+
+Back-out/Rollback steps:
+Replace the file with the backup file and restart the cluster
+
+Customer/Project/Infra Approval: Done
+
+Implementation Teams & who will perform: DBA and Unix team
+
+Downtime required: Yes
+
+Business Justification: Change timezone from CST  to EST
+
+Normal CR - CHG0126757 -- INC2297900/05054200 – PROD

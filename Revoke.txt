@@ -1,0 +1,23 @@
+Revoke CREATE SESSION from FKABEER;
+
+kStolte
+KMILLER
+
+can you pls remove below role for 2user 
+ 
+-- 2 Roles for KMILLER 
+GRANT ABI_MERCH_SPEC TO KMILLER;
+GRANT IX_ROLE_EIAPROJECT_EDITOR TO KMILLER;
+ALTER USER KMILLER DEFAULT ROLE ALL;
+
+KMILLER , KSTOLTE
+set lines 1000 pages 1000
+col USERNAME for a30
+col GRANTEE for a30
+col GRANTED_ROLE for a30
+col owner for a30
+select username,account_status,default_tablespace,temporary_tablespace,created from dba_users where username in ('KMILLER');
+select * from dba_role_privs where grantee in ('KMILLER');
+
+Revoke IDEFAULT ROLE ALL from KSTOLTE;
+Revoke ABI_MERCH_SPEC from KSTOLTE;

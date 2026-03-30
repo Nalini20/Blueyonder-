@@ -1,0 +1,116 @@
+
+
+set lines 1000 pages 1000
+col USERNAME for a30
+col GRANTEE for a30
+col GRANTED_ROLE for a30
+col owner for a30
+select username,account_status,default_tablespace,temporary_tablespace,created from dba_users where username in ('PMM');
+select * from dba_role_privs where grantee in ('PMM');
+
+GRANT SELECT ON table_name TO username;
+GRANT SELECT ANY TABLE TO read_access_role;
+grant select any table to SCPOMGR;
+select owner from ALL_TABLES where TABLE_NAME ='SDIADJREJ';
+GRANT SELECT ON SYS.V_$SESSION TO MDTPRDUSER_RO;
+REVOKE CREATE SESSION FROM PDEUSR;
+grant select any table to CONS_DB_RO;
+GRANT DROP ANY TABLE TO AKKULAGALLAN_RW;
+grant select on PMM.PRDMSTEE to BRIANSTCLAIR_RW;
+GRANT CONNECT TO CONS_DB_RO;
+GRANT SCOPMGR_READ_ONLY TO CONS_DB_RO;
+GRANT WWFMGR_READ_ONLY TO CONS_DB_RO;
+ALTER USER CONS_DB_RO DEFAULT ROLE ALL;
+
+grant select any table to SCPOMGR;
+
+grant create any table to KJONES_RW;
+
+grant alter any table to SCPOMGR;
+
+create table APPDATA_BACKUP.Dmdgroup_Bkp_DailyTEST NOLOGGING PARALLEL 8 AS SELECT * FROM SCPOMGR.DMDGROUP where 1=2;
+GRANT DEBUG ANY PROCEDURE TO AAPDEVAMQ1;
+GRANT DEBUG CONNECT SESSION TO AAPDEVAMQ1;
+ 
+revoke MOPS_READ_ONLY_READ_WRITE from CHANDRAKANTHGOVITE_RO;
+ALTER TABLE  APPDATA_BACKUP.Dmdgroup_Bkp_DailyTEST ADD LOAD_DATE DATE DEFAULT SYSDATE;
+
+grant all on APPDATA_BACKUP.Dmdgroup_Bkp_DailyTEST to BATCHMGR
+
+select * from APPDATA_BACKUP.Dmdgroup_Bkp_DailyTEST
+		
+select username,account_status,created from dba_users where username='CONS_DB_RO';
+
+select username from dba_users where username like '%RO%';
+	
+GRANT UNLIMITED TABLESPACE TO AAPDEVAMQ1;
+
+grant insert on APPDATA_BACKUP.DMDGROUP_B to SCPOMGR; 
+GRANT RESOURCE TO MIRSTG;
+GRANT SELECT_CATALOG_ROLE TO MIRSTG;
+ALTER USER MIRSTG DEFAULT ROLE ALL;
+-- 17 System Privileges for MIRSTG
+GRANT ALTER ANY TRIGGER TO MIRSTG;
+GRANT ALTER SESSION TO MIRSTG;
+GRANT CREATE ANY DIRECTORY TO MIRSTG;
+GRANT CREATE ANY JOB TO MIRSTG;
+GRANT CREATE ANY SYNONYM TO MIRSTG;
+GRANT CREATE ANY TRIGGER TO MIRSTG;
+GRANT CREATE ANY VIEW TO MIRSTG;
+GRANT CREATE MATERIALIZED VIEW TO MIRSTG;
+GRANT CREATE PROCEDURE TO MIRSTG;
+GRANT CREATE PUBLIC SYNONYM TO MIRSTG;
+GRANT CREATE SEQUENCE TO MIRSTG;
+
+=====================================
+
+
+DB Server kcathprdaldb1v.jdadelivers.com
+
+A) HUGE PAGES CONFIGURATION SCRIPT EXECUTION AND DATABASE SHUTDOWN
+
+1. Copy the main.sh and hugepages_settings.sh scripts to /tmp, provide them with execution permissions and execute:
+
+sudo su - oracle
+
+cd /tmp
+
+./main.sh
+
+cat sysctl_limits.txt
+
+2. Stop the database
+
+sudo su - oracle
+
+. oraenv
+
+ATHPRDDB
+
+sqlplus / as sysdba
+
+SQL> shutdown immediate;
+
+3. Provide the kernel.shmmax, kernel.shmall, vm.nr_hugepages and oracle soft and hard memlock values previously obtained from sysctl_limits.txt to Unix team so they change them, and get confirmation once done
+
+B) DATABASE STARTUP AND VERIFICATION
+
+1. Startup database services
+
+sudo su - oracle
+
+. oraenv
+
+ATHPRDDB
+
+sqlplus / as sysdba
+
+SQL> startup;
+
+SQL> select instance_name,to_char(STARTUP_TIME,'DD-MON-YY  hh24:mi:ss') Started_since,status from V$instance;
+
+SQL> exit
+
+lsnrctl status LISTENER
+
+grep Huge /proc/meminfo ; grep kernel /etc/sysctl.conf ; ulimit -l

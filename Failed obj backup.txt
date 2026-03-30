@@ -1,0 +1,102 @@
+
+userid='/ as sysdba'
+TABLES=SCPOMGR.HIST_UNPIVOT,
+SCPOMGR.DFU_DELETE,
+SCPOMGR.DELETE_MULTIPLE_DFU_JOBID,
+directory=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+FILESIZE=100G
+LOGFILE=expdp_SOFPRDDB_28Oct23.log
+DUMPFILE=expdp_SOFPRDDB_28Oct23_%U.dmp
+PARALLEL=10
+srgprddb1 : SRGPRDDB : oracle : /backup_fb/dbexp/SRGPRDDB >
+-- >
+expdp_SRGPRDDB.SCHEMAS.102723.1600.exp.log
+vi expdp_SRGPRDDB.SCHEMAS.102723.1600.exp_FT.par
+ df -g
+  487  cd /backup_fb/dbexp/SRGPRDDB
+  488  ls -lrt
+  489  cd logs
+  490  ls -lrt
+  491  tail -f expdp_SRGPRDDB.SCHEMAS.102623.1600.exp.log
+  492  cat expdp_SRGPRDDB.SCHEMAS.102623.1600.exp.log|grep ORA-
+  493  cd ..
+  494  ls -lrt
+  495  vi expdp_SRGPRDDB.SCHEMAS.102623.1600.exp_FT.par
+  496  nohup expdp parfile=expdp_SRGPRDDB.SCHEMAS.103123.1600.exp_FT.par &
+  497  jobs
+  498  ls -lrt
+  499  tail -f expdp_SRGPRDDB.SCHEMAS.102623.1600.exp_FT.log
+
+============================
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+expdp_SRGPRDDB.SCHEMAS.101523.1600.exp.log
+
+cat expdp_SRGPRDDB.SCHEMAS.101623.1600.exp_FT.par
+userid='/as sysdba'
+Tables=SCPOMGR.DFUTOSKU,
+WWFMGR.FET_818533905,
+SCPOMGR.FCST_SAVE
+directory=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+LOGFILE=expdp_SRGPRDDB.SCHEMAS.101623.1600.exp_FT.log
+DUMPFILE=expdp_SRGPRDDB.SCHEMAS.101623.1600.exp_FT_%U.dmp
+srgprddb1 : SRGPRDDB : oracle : /backup_fb/dbexp/SRGPRDDB >
+-- >
+
+
+
+
+cat file name|grep ORA-
+
+tsbc321426001
+
+copy those error
+and take the schema objects in remove ""
+cd /backup_fb/dbexp/dbname
+
+check par file and copy
+
+vi exdp_casename_dbname_date.par
+
+tables=paste the failed objects(scpomgr.objectname,...)
+directory=...
+falshback....
+parallel=enterprise/cpu
+logfile= exdp_casename_dbname_date.log
+userid=..
+
+exit
+
+nohub exdp exdp_casename_dbname_date.par &
+
+save it
+check the directory path
+check the parallel
+lscpu
+lsconf|grep process
+
+
+userid='/ as sysdba'
+schemas=WWFMGR,ABPPMGR,JDA_SYSTEM,SCPOMGR,BATCHMGR,IGPMGR,EMAMGR
+directory=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+FILESIZE=100G
+LOGFILE=expdp_SOFPRDDB_INC0182668_10Oct22.log
+DUMPFILE=expdp_SOFPRDDB_INC0182668_10Oct22_%U.dmp
+PARALLEL=10

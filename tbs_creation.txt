@@ -1,0 +1,34 @@
+tablespace creation:
+
+set long 1000
+select dbms_metadata.get_ddl('TABLESPACE','BATCHDATA') from dual;
+
+set long 1000
+select dbms_metadata.get_ddl('TABLESPACE','&TBS') from dual;
+=============================================================================================================================================
+to create Big file tablespace on Azure DB server:
+
+CREATE  bigfile TABLESPACE "I2TM_DATA" DATAFILE '+DATA_DG1' SIZE 5g AUTOEXTEND ON NEXT 1g MAXSIZE 63488M LOGGING ONLINE PERMANENT BLOCKSIZE 16384 
+EXTENT MANAGEMENT LOCAL AUTOALLOCATE DEFAULT NOCOMPRESS  SEGMENT SPACE MANAGEMENT AUTO;
+
+===============================================================================================================================================
+to create normal TABLESPACE:
+
+CREATE TABLESPACE MIRSTGDATA  DATAFILE '/u03/oradata/MEJMODEV/MIRSTGDATA_01.dbf' SIZE 1G AUTOEXTEND ON MAXSIZE 30G;
+
+=======================================
+
+[2:55 PM] Senthil AP (CW)
+select username, authentication_type from dba_users where username="STGMGR";
+[2:56 PM] Senthil AP (CW)
+set linesize 332;
+
+col username for a33;
+
+col GRANTEE for a33;
+
+col GRANTED_ROLE for a33;
+
+select username,account_status,default_tablespace,temporary_tablespace,created from dba_users where username in ('User_RW.sql');
+
+select * from dba_role_privs where grantee in ('TSALVUCCI_RO');

@@ -1,0 +1,193 @@
+/*
+############################################################################################################################
+#Name		:	rw_usr_crt.sql
+#Version	:	1.0
+#Date		:	07-APR-2021
+#
+#Description	:	Create RW role, assign respective grants on objects to the role.
+#					Create RW user and assign the role
+#Author         :   Rajesh BK
+#
+#Modification History	:
+# Date            Version     Modifier             Description
+# 07-APR-2021     1.0                              Base Version    
+# 
+#
+#
+############################################################################################################################
+*/
+SET SERVEROUTPUT ON
+SET SHOWMODE OFF
+-- Input for Database schema to RW user need access
+PROMPT Enter schema names for which RW user need access ;
+ACCEPT obj_owner PROMPT "For multiple schemas, enter as 'SCHEMA1','SCHEMA2'. : ";
+-- Input RW users to be created
+ACCEPT new_rw_user PROMPT "Enter RW usernames. For multiple users, enter as 'user1','user2' : ";
+
+DECLARE
+	TYPE usr IS VARRAY(100) OF VARCHAR2(100);
+	v_new_rw_user           usr:=usr();
+	v_obj_owner             usr:=usr();
+	v_flag                  CHAR(1);
+	v_usr_chk               NUMBER(1):=0;
+	v_valid                 VARCHAR2(10):=NULL;
+	v_role_chk              NUMBER(1):=0;
+	v_ro_role_chk           NUMBER(1):=0;
+	v_nst_tab_chk           NUMBER(1):=0;
+	v_prnt_table            VARCHAR2(128);
+	v_ro_usr_synym          VARCHAR2(128);
+	v_synym_cnt             NUMBER(10);
+	v_inst_name             VARCHAR2(20);
+	v_host_name             VARCHAR2(50);
+	v_date                  DATE;
+BEGIN
+	v_obj_owner:=usr(&obj_owner);
+	FOR i IN v_obj_owner.first..v_obj_owner.last
+	LOOP
+		-- Check whether roles are aleady exists in database
+		SELECT COUNT(1) INTO v_role_chk FROM dba_roles WHERE role IN (v_obj_owner(i)||'_READ_WRITE',v_obj_owner(i)||'_RW');
+		-- Create role if roles does not exist
+		IF ( v_role_chk = 0 ) THEN
+			BEGIN
+				EXECUTE IMMEDIATE 'CREATE ROLE '||v_obj_owner(i)||'_READ_WRITE';
+			EXCEPTION
+				WHEN OTHERS THEN
+					CONTINUE;
+			END;
+		END IF;
+		-- Check whether exisiting role is <SCHEMA_NAME>_READ_WRITE
+		SELECT COUNT(1) INTO v_ro_role_chk FROM dba_roles WHERE role=v_obj_owner(i)||'_READ_WRITE';
+		-- If <SCHEMA_NAME>_READ_WRITE, furnish select on grants to all the tables and view of the SCHEMA
+		IF ( v_ro_role_chk = 1 ) THEN
+			FOR tab IN (SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type = 'TABLE')
+			LOOP
+				-- Exclude SELECT grant for nested tables
+				SELECT COUNT(1) INTO v_nst_tab_chk FROM dba_nested_tables WHERE table_name=tab.object_name;
+				IF ( v_nst_tab_chk = 0 ) THEN
+					BEGIN
+						EXECUTE IMMEDIATE 'GRANT SELECT,INSERT,UPDATE,DELETE ON '||v_obj_owner(i)||'.'||tab.object_name|| ' TO '||v_obj_owner(i)||'_READ_WRITE';
+					EXCEPTION
+						WHEN OTHERS THEN
+							CONTINUE;
+					END;
+				END IF;
+			END LOOP;
+			FOR pkg IN ( SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type IN ('PACKAGE','PROCEDURE','FUNCTION','PACKAGE BODY'))
+			LOOP
+				BEGIN
+					EXECUTE IMMEDIATE 'GRANT EXECUTE,DEBUG ON '||v_obj_owner(i)||'.'||pkg.object_name|| ' TO '||v_obj_owner(i)||'_READ_WRITE';
+				EXCEPTION
+					WHEN OTHERS THEN
+						CONTINUE;
+				END;
+			END LOOP;
+			FOR synym IN (SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type IN ('SEQUENCE','VIEW'))
+			LOOP
+				BEGIN
+					EXECUTE IMMEDIATE 'GRANT SELECT ON '||v_obj_owner(i)||'.'||synym.object_name|| ' TO '||v_obj_owner(i)||'_READ_WRITE';
+				EXCEPTION
+					WHEN OTHERS THEN
+						CONTINUE;
+				END;
+			END LOOP;
+		ELSE
+			-- Check whether exisiting role is <SCHEMA_NAME>_RW
+			FOR tab IN (SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type = 'TABLE')
+			LOOP
+				-- Exclude SELECT grant for nested tables
+				SELECT COUNT(1) INTO v_nst_tab_chk FROM dba_nested_tables WHERE table_name=tab.object_name;
+				IF ( v_nst_tab_chk = 0 ) THEN
+					BEGIN
+						EXECUTE IMMEDIATE 'GRANT SELECT,INSERT,UPDATE,DELETE ON '||v_obj_owner(i)||'.'||tab.object_name|| ' TO '||v_obj_owner(i)||'_RW';
+					EXCEPTION
+						WHEN OTHERS THEN
+							CONTINUE;
+					END;
+				END IF;
+			END LOOP;
+			FOR pkg IN ( SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type IN ('PACKAGE','PROCEDURE','FUNCTION','PACKAGE BODY'))
+			LOOP
+				BEGIN
+					EXECUTE IMMEDIATE 'GRANT EXECUTE,DEBUG ON '||v_obj_owner(i)||'.'||pkg.object_name|| ' TO '||v_obj_owner(i)||'_RW';
+				EXCEPTION
+					WHEN OTHERS THEN
+						CONTINUE;
+				END;
+			END LOOP;
+			FOR synym IN (SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(i) AND object_type IN ('SEQUENCE','VIEW'))
+			LOOP
+				BEGIN
+					EXECUTE IMMEDIATE 'GRANT SELECT ON '||v_obj_owner(i)||'.'||synym.object_name|| ' TO '||v_obj_owner(i)||'_RW';
+				EXCEPTION
+					WHEN OTHERS THEN
+						CONTINUE;
+				END;
+			END LOOP;
+		END IF;
+	END LOOP;
+	v_valid:='SUCCESS';
+	IF ( v_valid = 'SUCCESS' ) THEN
+		v_new_rw_user:=usr(&new_rw_user);
+		FOR j IN v_new_rw_user.first..v_new_rw_user.last
+		LOOP
+			-- Check if RW user already exisit
+			SELECT COUNT(1) INTO v_usr_chk FROM dba_users where username=UPPER(v_new_rw_user(j));
+			-- Create RW user
+			IF ( v_usr_chk=0 ) THEN
+				EXECUTE IMMEDIATE 'CREATE USER "'||UPPER(v_new_rw_user(j))||'" IDENTIFIED BY "'||UPPER(v_new_rw_user(j))||'123" DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP';
+				EXECUTE IMMEDIATE 'GRANT CONNECT TO "'||UPPER(v_new_rw_user(j))||'"';
+			ELSE
+				-- If RW user exist, print that USER aleady exist and proceed with assigning roles
+				DBMS_OUTPUT.PUT_LINE(CHR(10)||'User '||UPPER(v_new_rw_user(j)) || ' is already available in the database'||CHR(10)||'Proceeding with granting roles to the same user .........' ||CHR(10));
+			END IF;
+			FOR b IN v_obj_owner.first..v_obj_owner.last
+			LOOP
+				-- Assign roles to the RW user
+				SELECT COUNT(1) INTO v_ro_role_chk FROM dba_roles WHERE role=v_obj_owner(b)||'_READ_WRITE';
+				IF ( v_ro_role_chk = 1 ) THEN
+					EXECUTE IMMEDIATE 'GRANT ' ||v_obj_owner(b)||'_READ_WRITE TO "'||UPPER(v_new_rw_user(j))||'"';
+				ELSE
+					EXECUTE IMMEDIATE 'GRANT ' ||v_obj_owner(b)||'_RW TO "'||UPPER(v_new_rw_user(j))||'"';
+				END IF;
+				-- Creating synonym
+				FOR obj IN (SELECT object_name FROM dba_objects WHERE owner = v_obj_owner(b) AND object_type IN ('TABLE','VIEW','PROCEDURE','FUNCTION','PACKAGE','PACKAGE BODY','SEQUENCE'))
+				LOOP
+					BEGIN
+						EXECUTE IMMEDIATE 'CREATE SYNONYM "'||UPPER(v_new_rw_user(j))||'".'||obj.object_name|| ' FOR '||v_obj_owner(b)||'.'||obj.object_name;
+					EXCEPTION
+						WHEN OTHERS THEN
+							CONTINUE;
+					END;
+				END LOOP;
+			END LOOP;
+			-- Printing RW user details
+			DBMS_OUTPUT.PUT_LINE(CHR(10)||'RW User Details :' ||CHR(10)||'-----------------'||CHR(10));
+			DBMS_OUTPUT.PUT_LINE('USERNAME  		ACCOUNT_STATUS     DEFAULT_TABLESPACE      TEMPORARY_TABLESPACE');
+			DBMS_OUTPUT.PUT_LINE('--------------		--------------     ------------------      --------------------');
+			FOR x IN (SELECT username,account_status,default_tablespace,temporary_tablespace FROM dba_users WHERE username=UPPER(v_new_rw_user(j)))
+			LOOP
+					DBMS_OUTPUT.PUT_LINE(x.username||'              '||x.account_status||'               '||x.default_tablespace||'                    '||x.temporary_tablespace);
+			END LOOP;
+			-- Printing RW user roles
+			DBMS_OUTPUT.PUT_LINE(CHR(10)||' Details of Roles granted to RW User ' ||CHR(10));
+			DBMS_OUTPUT.PUT_LINE('GRANTEE           	   GRANTED_ROLE');
+			DBMS_OUTPUT.PUT_LINE('--------------	  	   ------------------');
+			FOR r IN (SELECT grantee, granted_role FROM dba_role_privs WHERE grantee=UPPER(v_new_rw_user(j)))
+			LOOP
+					DBMS_OUTPUT.PUT_LINE(r.grantee||'               '||r.granted_role);
+			END LOOP;
+			-- Printing Synonym counts in RW users
+			DBMS_OUTPUT.PUT_LINE(CHR(10)||' Synonym count of RW User - "'||UPPER(v_new_rw_user(j))||'"'||CHR(10));
+			DBMS_OUTPUT.PUT_LINE('OWNER             	SYNONYM_COUNT');
+			DBMS_OUTPUT.PUT_LINE('------------  		--------------');
+			SELECT owner,COUNT(1) INTO v_ro_usr_synym,v_synym_cnt FROM dba_synonyms WHERE owner=UPPER(v_new_rw_user(j)) GROUP BY owner;
+			DBMS_OUTPUT.PUT_LINE(v_ro_usr_synym||'          	   '||v_synym_cnt);
+		END LOOP;
+		-- Printing Database details
+		DBMS_OUTPUT.PUT_LINE(CHR(10)||CHR(10)||'INSTANCE_NAME             HOST_NAME               		DATE');
+		DBMS_OUTPUT.PUT_LINE('-------------     	------------------------------- 	--------');
+		SELECT instance_name,host_name,SYSDATE INTO v_inst_name,v_host_name,v_date FROM v$instance;
+		DBMS_OUTPUT.PUT_LINE(v_inst_name||'     		'||v_host_name||'       	'||v_date);
+	END IF;
+END;
+/

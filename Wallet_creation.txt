@@ -1,0 +1,60 @@
+WALLET CREATION:
+
+template needed
+
+Wallet name 
+schema name/password
+db name/hostname
+
+
+Step: 1
+ check the db or app server
+ 
+ If app means, we need admin access from app team.
+ 
+ login to windows
+ connect cmd
+ 
+ >set  ==> it provide the path
+ go to the home path amd copy it
+ 
+ Step: 2
+ 
+ create a folder in the home path,
+  /app/,.../network/wallet
+  create a new file 
+  
+  >
+  
+  Step: 3
+  
+  Create the wallet
+  
+  >
+  and give the password default one
+  >
+  
+  Step: 3
+  
+  after that, in wallet location files will created, then create a credential file
+  
+  >
+  
+  check the list wallet created 
+   
+   >
+   
+   Step: 4 
+   
+   make entry in sqlnet.ora
+   
+   
+   copy the tnsping for the database and paste in tnsnames. ora
+   
+   hange the directory path as step:1 mentioned home path
+   
+   Step: 5
+   
+   check, 
+   >sqlplus /@walletname
+   

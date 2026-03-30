@@ -1,0 +1,88 @@
+TO CHeck long running SQL-id(Based on --last_call_et)
+========================================================
+
+Set lines 1000
+Set Pages 1000
+col username format a14
+col event format a40
+col module format a35
+col program format a35
+col osuser format a12
+col machine format a16
+col event format a20
+alter session set nls_date_format='DD-MON-YYYY HH24:MI';
+select logon_time,inst_id,username,osuser,sid,serial#,machine,sql_id,sql_child_number,event ,last_call_et, status FROM gv$session where username is not null and status='ACTIVE';
+
+
+Currently running plan(based on Above script last_call_et)
+==========================================================
+set linesize 200
+set pages 500
+set long 999999999
+SELECT * FROM TABLE(dbms_xplan.display_cursor('&sqlid'));
+
+
+History (30 days) Hash value plan
+==================================
+col begin_interval_time for a30
+select ss.snap_id, ss.instance_number node, begin_interval_time, sql_id, plan_hash_value,
+nvl(executions_delta,0) execs,
+(elapsed_time_delta/decode(nvl(executions_delta,0),0,1,executions_delta))/1000000 avg_etime,
+(buffer_gets_delta/decode(nvl(buffer_gets_delta,0),0,1,executions_delta)) avg_lio from DBA_HIST_SQLSTAT S, DBA_HIST_SNAPSHOT SS 
+where sql_id = ('&sqlId') and ss.snap_id = S.snap_id and ss.instance_number = S.instance_number and executions_delta > 0 order by 1, 2, 3;
+
+
+
+set linesize 300
+set pagesize 300
+col begin_interval_time for a30
+select ss.snap_id, ss.instance_number node, begin_interval_time, sql_id, plan_hash_value,
+nvl(executions_delta,0) execs,
+(elapsed_time_delta/decode(nvl(executions_delta,0),0,1,executions_delta))/1000000 avg_etime,
+(buffer_gets_delta/decode(nvl(buffer_gets_delta,0),0,1,executions_delta)) avg_lio from DBA_HIST_SQLSTAT S, DBA_HIST_SNAPSHOT SS 
+where sql_id = ('&SQL_ID') and begin_interval_time > sysdate-30
+and ss.snap_id = S.snap_id and SS.instance_number = S.instance_number and executions_delta > 0 order by 1, 2, 3;
+
+
+
+set linesize 400
+col NAME format a30
+col created format a30
+col NAME format a30
+SELECT NAME,type,created,SQL_TEXT, STATUS FROM DBA_SQL_PROFILES;
+
+set lins 200
+set pages 500
+col SQL_PROFILE for a30
+select SQL_ID, SQL_PROFILE,PLAN_HASH_VALUE from V$SQL where SQL_ID='7nra46hubk88g';
+select * from TABLE(dbms_xplan.display_awr('7nra46hubk88g'));
+
+
+select * from table(DBMS_XPLAN.DISPLAY_AWR('&SQL_ID',&phv,'',format=>'ALL'));
+
+SELECT * FROM TABLE(dbms_xplan.display_cursor('7hj82v0dmdnnj'));
+====================================================================
+purge shared pool bad plan found if needed.
+============================================
+How to purge single sqlid from shared pool  
+ 
+SQL> select address, hash_value,sql_id from v$sqlarea where sql_id ='&A';  
+ 
+ADDRESS      HASH_VALUE SQL_ID
+---------------- ---------- -------------
+C000000EABBC1100 1301579777 2d1kd2j6t9201 
+SQL> exec dbms_shared_pool.purge('C000000EABBC1100,1301579777','C')  
+ 
+PL/SQL procedure successfully completed.  
+=====================================================================
+
+select substr(sql_text,1,15) Text,address,hash_value,KEPT_VERSIONS
+from v$sql where sql_id like '7ak0qrx1k5yph';
+
+
+exec DBMS_SHARED_POOL.KEEP('00000001C9292C38,1126365872','C');
+
+set lins 200
+set pages 500
+col SQL_PROFILE for a30
+select SQL_ID, SQL_PROFILE,PLAN_HASH_VALUE from V$SQL where SQL_ID='4k72r8v0bbp62';

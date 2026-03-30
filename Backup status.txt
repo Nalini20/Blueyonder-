@@ -1,0 +1,79 @@
+Query /Command to execute to collection backup details:-
+
+Check Cron backup [Validate latest export log and update status]:
+crontab -l | grep expdp
+
+crontab -l | grep delete
+
+
+
+col OUTPUT_BYTES_DISPLAY for a20
+col TIME_TAKEN_DISPLAY for a20
+col START_TIME for a25
+col END_TIME for a25
+col status for 10
+select session_key,
+       input_type,
+       status,
+       to_char(start_time,'yyyy-mm-dd hh24:mi:ss') start_time,
+       to_char(end_time,'yyyy-mm-dd hh24:mi:ss')   end_time,
+       output_bytes_display,
+       time_taken_display
+from v$rman_backup_job_details
+order by session_key asc;
+
+
+
+
+
+
+Control-M Scheduler [Validate latest export log and update status]:
+-- > ls -lrt
+
+total 1
+
+-rw-r--r-- 1 cntrlm cntrlm 278 Jul 29 22:00 expdp_parfile_cntrlm.par
+
+kcarmprddb1v.jdadelivers.com : ARMPRDDB : oracle : /backup_fb/dbexp/ARMPRDDB/commvault_expdp_dumps >
+
+ 
+
+Commvault Scheduler [Validate latest export log and update status]
+- > ls -tlr
+
+total 1
+
+-rw-rw-rw- 1 root dba 274 Jul 30 00:00 expdp_parfile_CRON.par
+
+dlmerprddb1v.jdadelivers.com : MERPRDBA : oracle : /backup_fb/dbexp/MERPRDBA/commvault_expdp_dumps >
+
+ 
+
+Check latest RMAN backup status in DB and update status in the excel sheet.
+set lines 200 pages 200
+
+col OUTPUT_BYTES_DISPLAY for a20
+col TIME_TAKEN_DISPLAY for a20
+col START_TIME for a25
+col END_TIME for a25
+col status for 10
+select session_key,
+       input_type,
+       status,
+       to_char(start_time,'yyyy-mm-dd hh24:mi:ss') start_time,
+       to_char(end_time,'yyyy-mm-dd hh24:mi:ss')   end_time,
+       output_bytes_display,
+       time_taken_display
+from v$rman_backup_job_details
+order by session_key asc;
+
+ 
+
+> crontab -l | grep delete [update status in the excel sheet]
+ 
+
+-- > crontab -l | grep delete
+
+#0 * * * * /u01/dbtop/general/archive/archivelog_delete.sh BAIPRDDB > /u01/dbtop/general/archive/archivelog_delete_BAIPRDDB.log 2>&1
+
+kcbaiprddb1v.jdadelivers.com : BAIPRDDB : oracle : /u01/app/oracle >

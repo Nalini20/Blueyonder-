@@ -1,0 +1,55 @@
+EXPORT parfile
+vi expdp_03789294_20june22.par
+
+ 
+
+SCHEMAS=JDABATCH,SCPOMGR,WWFMGR,IGPMGR,ABPPMGR / FULL=Y
+DIRECTORY=DATA_PUMP_DIR
+FLASHBACK_TIME = "TO_TIMESTAMP(TO_CHAR(SYSDATE, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+FILESIZE=100G
+METRICS=Y
+DUMPFILE=expdp_03789294_20june22_%U.dmp
+LOGFILE=expdp_03789294_20june22.log
+PARALLEL=4
+USERID='/AS SYSDBA'
+
+ 
+
+cat expdp_03789294_20june22.par
+
+ 
+
+nohup expdp parfile=expdp_03789294_20june22.par &
+
+
+select sum(bytes/1024/1024/1024) from dba_segments;
+SELECT SUM(BYTES/1024/1024/1024) GB FROM DBA_SEGMENTS WHERE OWNER in ('SCPOMGR','WWFMGR');
+Directory check
+set lines 200 pages 200
+col OWNER for a20
+col DIRECTORY_NAME for a30
+col DIRECTORY_PATH for a50
+select *from dba_directories where DIRECTORY_NAME='DATA_PUMP_DIR';
+
+login to server
+check theschema/ full=y
+directory= path /bcks/dbexp/
+flashback time
+logfile
+%u --to take all the parfile
+standard edition==no need give parallel
+enterprise= give parallel 
+parallel= cpu=half of cpu
+size of total db, /backups
+check the schema size
+directory check
+
+if enterprise gv parallel else no need to give if its standard version, by giving lscpu u can check CPU no u can use half no of CPU as parallel
+
+=====
+
+
+Could you please generate AWR report for below server on dates 19-1-24 & 23-1-24.
+DB details:
+FR1LLSPRDDB1v/LLSPRDDB
+

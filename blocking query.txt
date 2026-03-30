@@ -1,0 +1,176 @@
+DB level:
+
+To check blocking sessions:
+
+col username for a20
+set lines 400
+col event for a25
+col machine for a20
+select sid,serial#,username,machine,status,event,sql_id,blocking_session from v$session where username is not null and status!='INACTIVE';
+
+
+
+to check the sqlid query
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR('gcfkaug7qw1mt'));
+
+
+1.To get ALL active and Inactive sessions memory usage:
+====================================================
+set lines 200 pages 200
+col SESSION for a50
+SELECT to_char(ssn.sid, '9999') || ' - ' || nvl(ssn.username, nvl(bgp.name, 'background')) ||
+nvl(lower(ssn.machine), ins.host_name) "SESSION",
+to_char(prc.spid, '999999999') "PID/THREAD",
+to_char((se1.value/1024)/1024, '999G999G990D00') || ' MB' " CURRENTSIZE",
+to_char((se2.value/1024)/1024, '999G999G990D00') || ' MB' " MAXIMUMSIZE"
+FROM v$sesstat se1, v$sesstat se2, v$session ssn, v$bgprocess bgp, v$process prc,
+v$instance ins, v$statname stat1, v$statname stat2
+WHERE se1.statistic# = stat1.statistic# and stat1.name = 'session pga memory'
+AND se2.statistic# = stat2.statistic# and stat2.name = 'session pga memory max'
+AND se1.sid = ssn.sid
+AND se2.sid = ssn.sid
+AND ssn.paddr = bgp.paddr (+)
+AND ssn.paddr = prc.addr (+);
+
+=========================================CPU Used by user time(sec)==============================
+
+ 
+
+col USERNAME for a26
+select
+   ss.username,
+   se.SID,
+   VALUE/100 cpu_usage_seconds
+from
+   v$session ss,
+   v$sesstat se,
+   v$statname sn
+where
+   se.STATISTIC# = sn.STATISTIC#
+and
+   NAME like '%CPU used by this session%'
+and
+   se.SID = ss.SID
+and
+   ss.status='ACTIVE'
+and
+   ss.username is not null
+order by VALUE desc; 
+cpy the SID:
+
+select sid,sql_id,serial# from v$session where sid=3835;
+
+
+alter system kill session '1962,34596' immediate;
+
+
+blocking sessions:
+====================
+select s1.username || '@' || s1.machine
+    || ' ( SID=' || s1.sid || ' )  is blocking '
+    || s2.username || '@' || s2.machine || ' ( SID=' || s2.sid || ' ) ' AS blocking_status
+    from v$lock l1, v$session s1, v$lock l2, v$session s2
+    where s1.sid=l1.sid and s2.sid=l2.sid
+    and l1.BLOCK=1 and l2.request > 0
+    and l1.id1 = l2.id1
+    and l2.id2 = l2.id2;
+==================================================
+set pages 200
+set lines 200
+col OSUSER for a15
+col username for a15
+col MACHINE for a35
+col wait_class for a15
+col event for a40
+col username for a20
+col terminal for a10
+col program for a17
+set lines 200
+set pages 200
+select sid, serial#, username,OSUSER,event,MACHINE,sql_id,blocking_session,inst_id from gv$session 
+where username is not null
+and status='ACTIVE';
+
+Plan change:
+	
+set linesize 300
+set pagesize 300
+col begin_interval_time for a30
+select ss.snap_id, ss.instance_number node, begin_interval_time, sql_id, plan_hash_value,
+nvl(executions_delta,0) execs,
+(elapsed_time_delta/decode(nvl(executions_delta,0),0,1,executions_delta))/1000000 avg_etime,
+(buffer_gets_delta/decode(nvl(buffer_gets_delta,0),0,1,executions_delta)) avg_lio from DBA_HIST_SQLSTAT S, DBA_HIST_SNAPSHOT SS 
+where sql_id = ('&SQL_ID') and begin_interval_time > sysdate-30
+and ss.snap_id = S.snap_id and ss.instance_number = S.instance_number and executions_delta > 0 order by 1, 2, 3;
+
+
+
+select instance_name,host_name from v$instance;
+
+OS level:
+
+Set lines 200
+col sid format 999999
+col username format a20
+col osuser format a15
+select a.sid, a.serial#,a.username, a.osuser, b.spid
+from v$session a, v$process b
+where a.paddr= b.addr
+and a.sid='&sid'
+order by a.sid;
+
+disconnect the db
+
+ps -ef|grep spid(checking session running or not)
+
+ 
+kill -9 18444;
+
+======================
+Long running2 by sitha:
+=======================
+SET LINES 200
+COLUMN sid FORMAT 99999
+COLUMN serial# FORMAT 9999999
+COLUMN username FORMAT A10
+COLUMN machine FORMAT A30
+COLUMN progress_pct FORMAT 99999999.00
+COLUMN elapsed FORMAT A10
+COLUMN remaining FORMAT A10
+col opname for a35
+col service_name for a15
+SELECT s.sid,
+       s.serial#,
+       s.username,
+       s.machine,
+       s.sql_id,
+       s.service_name,
+       s.inst_id,
+       ROUND(sl.elapsed_seconds/60) || ':' || MOD(sl.elapsed_seconds,60) elapsed,
+       ROUND(sl.time_remaining/60) || ':' || MOD(sl.time_remaining,60) remaining,
+       ROUND(sl.sofar/sl.totalwork*100, 2) progress_pct,sl.opname
+FROM gv$session s,
+       gv$session_longops sl
+WHERE s.sid = sl.sid
+AND s.serial# = sl.serial#
+AND sl.time_remaining > 0;
+=====================
+
+Windows activity 
+
+ set lines 200 pages 200
+col start_date for a20
+col window_name format a17
+col RESOURCE_PLAN format a25
+col LAST_START_DATE format a50
+col duration format a15
+col enabled format a5
+select WINDOW_NAME,START_DATE,LAST_START_DATE,DURATION,ENABLED,ACTIVE from DBA_SCHEDULER_WINDOWS;
+=================
+
+
+
+to check the sqlid query
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR('gcfkaug7qw1mt'));

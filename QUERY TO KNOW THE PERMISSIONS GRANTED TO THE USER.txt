@@ -1,0 +1,328 @@
+&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&   USERNAME=MOPS_OLD &&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&&
+
+select username as schemaname from sys.dba_users order by username; 
+
+****************************************************************************************************************************************************************************
+select GRANTEE,GRANTED_ROLE from dba_role_privs where GRANTEE='MOPS_OLD';
+
+OUTPUT:
+
+GRANTEE                           GRANTED_ROLE
+--------------------------------- ---------------------------------
+MOPS_OLD                          RESOURCE
+MOPS_OLD                          SELECT_CATALOG_ROLE
+MOPS_OLD                          CONNECT
+
+***************************************************************************************************************************************************************************
+
+select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME='MOPS_OLD';
+
+
+OUTPUT:
+
+USERNAME                          AUTHENTI CREATED
+--------------------------------- -------- ---------
+MOPS_OLD                          PASSWORD 26-JUL-23
+
+
+=====================================================================================================================================================================================================================================
+QUERY TO CHECK THE USER IS ALREADY CREATED 
+
+
+set linesize 332;
+col username for a33;
+col GRANTEE for a33;
+col GRANTED_ROLE for a33;
+select username,account_status,default_tablespace,temporary_tablespace,created from dba_users where username in ('MOPS_OLD');
+
+
+OUTPUT:
+
+USERNAME                          ACCOUNT_STATUS                   DEFAULT_TABLESPACE             TEMPORARY_TABLESPACE           CREATED
+--------------------------------- -------------------------------- ------------------------------ ------------------------------ ---------
+MOPS_OLD                          OPEN                             MODATA                         TEMP                           26-JUL-23
+
+
+
+=================================================================================================================================================================================================================================
+
+
+SELECT username, 'CREATE USER '||username||' '||        DECODE(password, 'EXTERNAL', 'IDENTIFIED EXTERNALLY',               'IDENTIFIED BY VALUES '''||password||''' ') lne,        'DEFAULT TABLESPACE '||default_tablespace lne,        'TEMPORARY TABLESPACE '||temporary_tablespace lne,        'PROFILE '||profile||';' lne   FROM DBA_USERS  
+WHERE USERNAME in ('&username') 
+order by 1;
+
+
+
+CREATE USER MOPS_OLD IDENTIFIED BY MOPS_OLD123 
+DEFAULT TABLESPACE MODATA                         
+TEMPORARY TABLESPACE TEMP
+PROFILE DEFAULT;
+
+==================================================================================================================================================================================================================================================================================================================================================================
+set long 9999999
+set lines 300;
+set pages 5000;
+col GRANTED_DDL for a200;
+
+ 
+
+SELECT DBMS_METADATA.GET_GRANTED_DDL('ROLE_GRANT','&USER') FROM DUAL;
+
+
+
+
+ GRANT "CONNECT" TO "MOPS_OLD";
+ GRANT "RESOURCE" TO "MOPS_OLD";
+ GRANT "SELECT_CATALOG_ROLE" TO "MOPS_OLD";
+
+
+
+SELECT DBMS_METADATA.GET_GRANTED_DDL('SYSTEM_GRANT','&USER') FROM DUAL;
+
+
+
+  GRANT CREATE ANY CONTEXT TO "MOPS_OLD";
+  GRANT QUERY REWRITE TO "MOPS_OLD";
+  GRANT DROP ANY DIRECTORY TO "MOPS_OLD";
+  GRANT CREATE ANY DIRECTORY TO "MOPS_OLD";
+  GRANT CREATE DATABASE LINK TO "MOPS_OLD";
+  GRANT CREATE ANY SEQUENCE TO "MOPS_OLD";
+  GRANT CREATE VIEW TO "MOPS_OLD";
+  GRANT CREATE PUBLIC SYNONYM TO "MOPS_OLD";
+  GRANT CREATE ANY SYNONYM TO "MOPS_OLD";
+  GRANT CREATE ANY INDEX TO "MOPS_OLD";
+  GRANT ALTER SYSTEM TO "MOPS_OLD";
+
+
+
+
+SELECT DBMS_METADATA.GET_GRANTED_DDL('OBJECT_GRANT','&USER') GRANTED_DDL FROM DUAL;
+
+
+
+
+
+
+
+  GRANT SELECT ON "SYS"."V_$SESSION" TO "MOPS_OLD" WITH GRANT OPTION;
+  GRANT SELECT ON "SYS"."V_$PARAMETER" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."V_$DATABASE" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_LOCK" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_ROLLBACK_SEGS" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_ROLE_PRIVS" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_DB_LINKS" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_SYS_PRIVS" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_FREE_SPACE" TO "MOPS_OLD";
+  GRANT SELECT ON "SYS"."DBA_DATA_FILES" TO "MOPS_OLD";
+  GRANT EXECUTE ON "SYS"."DBMS_LOCK" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_TECH_KEY" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_TECH_KEY" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_DEBUG" TO "MOPS_OLD";
+  GRANT EXECUTE ON "BYCUSTOM"."MIR_DEBUGPRC" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_DEBUGPRC" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_MIGT2DTRGCON" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT ALTER ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT DELETE ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT INDEX ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT INSERT ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT SELECT ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT UPDATE ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT REFERENCES ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT READ ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT DEBUG ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "BYCUSTOM"."MIR_MIGTBLCTL" TO "MOPS_OLD";
+  GRANT ALTER ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT DELETE ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT INDEX ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT INSERT ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT SELECT ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT UPDATE ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT REFERENCES ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT READ ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT DEBUG ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "MIRSTG"."MIR_SYNCTBLLST" TO "MOPS_OLD";
+  GRANT ALTER ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT DELETE ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT INDEX ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT INSERT ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT SELECT ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT UPDATE ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT REFERENCES ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT READ ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT DEBUG ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "MIRSTG"."MIR_SYNCTBLCTL" TO "MOPS_OLD";
+  GRANT ALTER ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT DELETE ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT INDEX ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT INSERT ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT SELECT ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT UPDATE ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT REFERENCES ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT READ ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT ON COMMIT REFRESH ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT QUERY REWRITE ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT DEBUG ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+  GRANT FLASHBACK ON "MIRSTG"."MIR_SYNCTBLSTS" TO "MOPS_OLD";
+
+
+==================================================================================================================================================================================
+
+
+
+
+SQL> !date
+Wed Jul 26 09:06:11 EST 2023
+
+SQL> !hostname
+dlmejdevmodb1v.jdadelivers.com
+
+
+SQL> conn MOPS_OLD/MOPS_OLD123
+Connected.
+
+========================================================================================================================================================================================
+
+set lines 110 pages 1000 ver off
+col grantee for a30
+col role for a16
+col pv for a75 hea 'PRIVILEGE OR ROLE'
+bre on role on type skip 1
+
+ 
+define usercheck = 'MOPS_OLD'
+
+ 
+select grantee, 'ROL' type, granted_role pv 
+from dba_role_privs where grantee = '&usercheck' union 
+select grantee, 'PRV' type, privilege pv 
+from dba_sys_privs where grantee = '&usercheck' union
+select grantee, 'OBJ' type, 
+max(decode(privilege,'WRITE','WRITE,'))||max(decode(privilege,'READ','READ'))||
+max(decode(privilege,'EXECUTE','EXECUTE'))||max(decode(privilege,'SELECT','SELECT'))||
+max(decode(privilege,'DELETE',',DELETE'))||max(decode(privilege,'UPDATE',',UPDATE'))||
+max(decode(privilege,'INSERT',',INSERT'))||' ON '||object_type||' "'||a.owner||'.'||table_name||'"' pv 
+from dba_tab_privs a, dba_objects b 
+where a.owner=b.owner and a.table_name = b.object_name and a.grantee='&usercheck'
+group by a.owner,table_name,object_type,grantee union
+select username grantee, '---' type, 'empty user ---' pv from dba_users 
+where not username in (select distinct grantee from dba_role_privs) and
+not username in (select distinct grantee from dba_sys_privs) and 
+not username in (select distinct grantee from dba_tab_privs) and username like '%&usercheck%'
+group by username
+order by grantee, type, pv;
+
+
+
+
+
+
+
+
+GRANTEE                        TYP PRIVILEGE OR ROLE
+------------------------------ --- ---------------------------------------------------------------------------
+MOPS_OLD                       OBJ EXECUTE ON PACKAGE "SYS.DBMS_LOCK"
+MOPS_OLD                           EXECUTE ON PACKAGE BODY "SYS.DBMS_LOCK"
+MOPS_OLD                           EXECUTE ON PROCEDURE "BYCUSTOM.MIR_DEBUGPRC"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_DEBUG"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_MIGT2DTRGCON"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_MIGTBLCTL"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_SYNCTBLCTL"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_SYNCTBLLST"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "BYCUSTOM.MIR_SYNCTBLSTS"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "MIRSTG.MIR_SYNCTBLCTL"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "MIRSTG.MIR_SYNCTBLLST"
+MOPS_OLD                           READSELECT,DELETE,UPDATE,INSERT ON TABLE "MIRSTG.MIR_SYNCTBLSTS"
+MOPS_OLD                           SELECT ON SEQUENCE "BYCUSTOM.MIR_TECH_KEY"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_DATA_FILES"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_DB_LINKS"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_FREE_SPACE"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_LOCK"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_ROLE_PRIVS"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_ROLLBACK_SEGS"
+MOPS_OLD                           SELECT ON VIEW "SYS.DBA_SYS_PRIVS"
+MOPS_OLD                           SELECT ON VIEW "SYS.V_$DATABASE"
+MOPS_OLD                           SELECT ON VIEW "SYS.V_$PARAMETER"
+MOPS_OLD                           SELECT ON VIEW "SYS.V_$SESSION"
+
+MOPS_OLD                       PRV ALTER SYSTEM
+MOPS_OLD                           CREATE ANY CONTEXT
+MOPS_OLD                           CREATE ANY DIRECTORY
+MOPS_OLD                           CREATE ANY INDEX
+MOPS_OLD                           CREATE ANY SEQUENCE
+MOPS_OLD                           CREATE ANY SYNONYM
+MOPS_OLD                           CREATE DATABASE LINK
+MOPS_OLD                           CREATE PUBLIC SYNONYM
+MOPS_OLD                           CREATE VIEW
+MOPS_OLD                           DROP ANY DIRECTORY
+MOPS_OLD                           QUERY REWRITE
+
+MOPS_OLD                       ROL CONNECT
+MOPS_OLD                           RESOURCE
+MOPS_OLD                           SELECT_CATALOG_ROLE
+
+
+

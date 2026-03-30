@@ -1,0 +1,111 @@
+tsbc841503002
+
+tsbc841503002
+
+tsbc841503002.jdadelivers.com
+
+--- Backup the currently existing wallet
+
+/backups/ssl_csr_bridge/tsbc841503002.jdadelivers.com-2025-std-sha2-DAS
+
+cd /u01/app/oracle/product/19.3.0/db_1/network/wallet/
+
+cp -R pstore pstore_CHG0203808
+
+/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore
+
+ tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Root.crt
+ tsbc841503002.jdadelivers.com-2025-std-sha2-DAS.crt
+ tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Chain2.crt
+ tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Chain1.crt
+ 
+--- Add the new trusted certificates
+
+orapki wallet add -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -cert tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Root.crt -trusted_cert -pwd CmmPDhus@0891 
+
+orapki wallet add -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -cert tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Chain1.crt  -trusted_cert -pwd CmmPDhus@0891
+
+orapki wallet add -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -cert tsbc841503002.jdadelivers.com-2025-std-sha2-DAS-Chain2.crt  -trusted_cert -pwd CmmPDhus@0891
+
+--- Remove the old user certificates (How to Remove All Trusted and User Certificates from Wallet (Doc ID 2780286.1))
+
+orapki wallet remove -user_cert -dn 'CN=tsbc841503002.jdadelivers.com,O=Blue Yonder Inc,L=Scottsdale,ST=Arizona,C=US' -wallet /u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore -pwd CmmPDhus@0891
+
+--- Add the new user certificate
+
+orapki wallet add -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -user_cert -cert tsbc841503002.jdadelivers.com-2025-std-sha2-DAS.crt -pwd CmmPDhus@0891
+
+--- Display all the certificates
+
+orapki wallet display -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -pwd CmmPDhus@0891
+
+orapki cert display -cert tsbe551503011.jdadelivers.com-2025-std-sha2-DAS-Root.crt
+
+-- > orapki wallet display -wallet "/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore" -pwd CmmPDhus@0891
+Oracle PKI Tool Release 19.0.0.0.0 - Production
+Version 19.4.0.0.0
+Copyright (c) 2004, 2024, Oracle and/or its affiliates. All rights reserved.
+
+Requested Certificates:
+User Certificates:
+Subject:        CN=tsbc841503002.jdadelivers.com,O=Blue Yonder Inc,ST=Arizona,C=US
+Oracle Secret Store entries:
+oracle.security.client.connect_string1
+oracle.security.client.password1
+oracle.security.client.username1
+Trusted Certificates:
+Subject:        CN=Entrust OV TLS Issuing RSA CA 2,O=Entrust Limited,C=CA
+Subject:        CN=Entrust Root Certification Authority - G2,OU=(c) 2009 Entrust\, Inc. - for authorized use only,OU=See www.entrust.net/legal-terms,O=Entrust\, Inc.,C=US
+Subject:        CN=USERTrust RSA Certification Authority,O=The USERTRUST Network,L=Jersey City,ST=New Jersey,C=US
+Subject:        CN=Entrust Certification Authority - L1K,OU=(c) 2012 Entrust\, Inc. - for authorized use only,OU=See www.entrust.net/legal-terms,O=Entrust\, Inc.,C=US
+Subject:        CN=Sectigo Public Server Authentication Root R46,O=Sectigo Limited,C=GB
+tsbc841503002.jdadelivers.com : DBV51F23 : oracle : /u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore >
+
+--- Switch to grid user and restart listener services.
+
+su - grid
+
+. oraenv
+
++ASM
+
+srvctl stop LISTENER
+
+srvctl start LISTENER
+
+-- Validate lsnrctl status/services and make sure no errors after listener restart.
+
+lsnrctl status
+
+lsnrctl services
+
+Note: Validate PORT=2484 is listening on listener services.
+
+##################################################################################
+
+Example:Listener status output will be like
+
+Listening Endpoints Summary...
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcps)(HOST=tsbc841503002.jdadelivers.com)(PORT=2484)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=tcp)(HOST=tsbc841503002.jdadelivers.com)(PORT=1521)))
+  (DESCRIPTION=(ADDRESS=(PROTOCOL=ipc)(KEY=EXTPROC1521)))
+
+--- Switch to oracle user to validate we are able to connect database through port 2484
+
+su - oracle
+
+. oraenv
+
+DBV51F23
+
+sqlplus session_mon@DBV51F23_TLS
+
+SQL> SELECT SYS_CONTEXT('USERENV', 'network_protocol') FROM DUAL;
+
+SYS_CONTEXT('USERENV','NETWORK_PROTOCOL')
+--------------------------------------------------------------------------------
+tcps
+
+--- Update app team to bring up application services.
+
+--- Enable monitors once application is up.

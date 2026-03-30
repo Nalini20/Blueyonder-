@@ -1,0 +1,127 @@
+
+Implementation Steps:
+
+(1) Login to DB server
+
+FR1WHSDEVCMDB1V / WHSDECCM
+
+(2) check the status of user by running the below command
+
+col USERNAME format a30
+set lines 200 pages 2000
+SELECT USERNAME, ACCOUNT_STATUS FROM DBA_USERS WHERE USERNAME in ('DEANS','EYRET','BELLJO','GINNEVK','BRADDEJ','BILBIEH','MCMAHOR','HOPEWEN','RANDALC','SMITHSAL','MJOHNSON');
+
+(3) Take the backup of the user by expdp
+
+-- > cat expdp_WHSDEVCM_CHG0102891.par
+schemas=DEANS,EYRET,BELLJO,GINNEVK,BRADDEJ,BILBIEH,MCMAHOR,HOPEWEN,RANDALC,SMITHSAL,MJOHNSON
+DIRECTORY=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate,'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+LOGFILE=expdp_WHSDEVCM_CHG0102891.log
+DUMPFILE=expdp_WHSDEVCM_CHG0102891.dmp
+userid='/ as sysdba'
+metrics=Y
+
+nohup expdp parfile=expdp_WHSDEVCM_CHG0102891.par > expdp_WHSDEVCM_CHG0102891.out 2>&1 &
+
+(4) Once backup completed successfully, lock the user for next 7 days.
+
+ALTER USER DEANS ACCOUNT LOCKED;
+ALTER USER EYRET ACCOUNT LOCKED;
+ALTER USER BELLJO ACCOUNT LOCKED;
+ALTER USER GINNEVK ACCOUNT LOCKED;
+ALTER USER BRADDEJ ACCOUNT LOCKED;
+ALTER USER BILBIEH ACCOUNT LOCKED;
+ALTER USER MCMAHOR ACCOUNT LOCKED;
+ALTER USER HOPEWEN ACCOUNT LOCKED;
+ALTER USER RANDALC ACCOUNT LOCKED;
+ALTER USER SMITHSAL ACCOUNT LOCKED;
+ALTER USER MJOHNSON ACCOUNT LOCKED;
+
+(5) With in these 7 days, if there is no requirement of this user, then DBA can drop the user after getting the confirmation from App Team.
+
+DROP USER DEANS CASCADE;
+DROP USER EYRET CASCADE;
+DROP USER BELLJO CASCADE;
+DROP USER GINNEVK CASCADE;
+DROP USER BRADDEJ CASCADE;
+DROP USER BILBIEH CASCADE;
+DROP USER MCMAHOR CASCADE;
+DROP USER HOPEWEN CASCADE;
+DROP USER RANDALC CASCADE;
+DROP USER SMITHSAL CASCADE;
+DROP USER MJOHNSON CASCADE;
+
+Verification steps:
+
+(1) check the status of user by running the below command. [above command should give no output]
+
+col USERNAME format a30
+set lines 200 pages 2000
+SELECT USERNAME, ACCOUNT_STATUS FROM DBA_USERS WHERE USERNAME in ('DEANS','EYRET','BELLJO','GINNEVK','BRADDEJ','BILBIEH','MCMAHOR','HOPEWEN','RANDALC','SMITHSAL','MJOHNSON');
+
+Test server:
+
+(1) Login to DB server
+
+FR1WHSTSTCMDB1V / WHSTSTCM
+
+(2) check the status of user by running the below command
+
+col USERNAME format a30
+set lines 200 pages 2000
+SELECT USERNAME, ACCOUNT_STATUS FROM DBA_USERS WHERE USERNAME in ('DEANS','EYRET','BELLJO','GINNEVK','BRADDEJ','WOOLFOZ','BILBIEH','MCMAHOR','HOPEWEN','RANDALC','SMITHSAL','MJOHNSON');
+
+(3) Take the backup of the user by expdp
+
+-- > cat expdp_WHSTSTCM_CHG0102891.par
+schemas=DEANS,EYRET,BELLJO,GINNEVK,BRADDEJ,WOOLFOZ,BILBIEH,MCMAHOR,HOPEWEN,RANDALC,SMITHSAL,MJOHNSON
+DIRECTORY=DATA_PUMP_DIR_1
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate,'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+LOGFILE=expdp_WHSTSTCM_CHG0102891.log
+DUMPFILE=expdp_WHSTSTCM_CHG0102891.dmp
+userid='/ as sysdba'
+metrics=Y
+
+nohup expdp parfile=expdp_WHSTSTCM_CHG0102891.par > expdp_WHSTSTCM_CHG0102891.out 2>&1 &
+
+(4) Once backup completed successfully, lock the user for next 7 days.
+
+ALTER USER DEANS ACCOUNT LOCKED;
+ALTER USER EYRET ACCOUNT LOCKED;
+ALTER USER BELLJO ACCOUNT LOCKED;
+ALTER USER GINNEVK ACCOUNT LOCKED;
+ALTER USER BRADDEJ ACCOUNT LOCKED;
+ALTER USER WOOLFOZ ACCOUNT LOCKED;
+ALTER USER BILBIEH ACCOUNT LOCKED;
+ALTER USER MCMAHOR ACCOUNT LOCKED;
+ALTER USER HOPEWEN ACCOUNT LOCKED;
+ALTER USER RANDALC ACCOUNT LOCKED;
+ALTER USER SMITHSAL ACCOUNT LOCKED;
+ALTER USER MJOHNSON ACCOUNT LOCKED;
+
+(5) With in these 7 days, if there is no requirement of this user, then DBA can drop the user after getting the confirmation from App Team.
+
+DROP USER DEANS CASCADE;
+DROP USER EYRET CASCADE;
+DROP USER BELLJO CASCADE;
+DROP USER GINNEVK CASCADE;
+DROP USER BRADDEJ CASCADE;
+DROP USER WOOLFOZ CASCADE;
+DROP USER BILBIEH CASCADE;
+DROP USER MCMAHOR CASCADE;
+DROP USER HOPEWEN CASCADE;
+DROP USER RANDALC CASCADE;
+DROP USER SMITHSAL CASCADE;
+DROP USER MJOHNSON CASCADE;
+
+Verification steps:
+
+(1) check the status of user by running the below command. [above command should give no output]
+
+col USERNAME format a30
+set lines 200 pages 2000
+SELECT USERNAME, ACCOUNT_STATUS FROM DBA_USERS WHERE USERNAME in ('DEANS','EYRET','BELLJO','GINNEVK','BRADDEJ','WOOLFOZ','BILBIEH','MCMAHOR','HOPEWEN','RANDALC','SMITHSAL','MJOHNSON');
+
+was"Brief Description: Prod | Need to Delete the User ""<Username>"" DB Server: <Provide the DB Server Details> Implementation Steps: (1) Login to DB server (2) check the status of user by running the below command SQL> SELECT USERNAME, ACCUONT_STATUS FROM DBA_USERS WHERE USERNAME = '<USER NAME>'; (3) Take the backup of the user by expdp $ expdp SCHEMAS=<USER NAME> DUMPFILE=expdp_<USER NAME>.dmp LOGFILE=expdp_<USER NAME>.exp.log DIRECTORY=DATA_PUMP_DIR (4) Once backup completed successfully, lock the user for next 7 days. SQL> ALTER USER <USER NAME> ACCOUNT LOCKED; (5) With in these 7 days, if there is no requirement of this user, then DBA can drop the user after getting the confirmation from App Team. SQL> DROP USER <USER NAME> CASCADE; Verification steps: (1) check the status of user by running the below command. [above command should give no output] SQL> SELECT USERNAME, ACCUONT_STATUS FROM DBA_USERS WHERE USERNAME = '<USER NAME>'; App team will verify if those users are still having DB access. Test Results: Provide the Non-PROD CR and SF Case Details, if this change has been done on Non-PROD. If this has to be done on Non-PROD, please mention that this is a Non-PROD Change. Back-out/Rollback steps: We will restore the user from the schema backup taken before the dropping the user that was taken in Implementation step (2). $ impdp SCHEMAS=<USER NAME> DUMPFILE=expdp_<USER NAME>.dmp LOGFILE=impdp_<USER NAME>.exp.log DIRECTORY=DATA_PUMP_DIR Customer/Project/Infra Approval: Attached Implementation Teams & who will perform: DBA team Downtime required: Yes/No No Business Justification: User have moved out of the organization; hence user needs to be deleted."
+==========================

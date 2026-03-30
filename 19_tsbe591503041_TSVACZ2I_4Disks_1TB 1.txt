@@ -1,0 +1,2259 @@
+
+
+--- Addig Disk into ASM Disk group ---
+
+
+ls -lrt /dev/disk/azure/scsi1/------ for scanning===============/////===========
+
+
+ls -lrt /dev/disk/azure/scsi1/------ for scanning
+==========================================================================================================================
+1.	Crosscheck / Validate the newly provisioned disks.
+==========================================================
+
+The following new disks are supposed to be added into the existing Diskgroup - DATA_DG1
+ 	1TB x 4	=> /dev/sdd 
+		   /dev/sde 
+		   /dev/sdf
+		   /dev/sdg
+
+---------------
+
+-- Connect to the DB and Validate the Current Disks --
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+set lines 200
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+select * from v$asm_operation;
+
+--------
+
+
+
+lsblk
+
+lsblk -f
+
+
+
+------- Worklogs Begins -----
+
+
+
+------- Worklogs Ends -----
+
+==========================================================================================================================
+
+
+
+==========================================================================================================================
+2.	Partitioning / Formatting the new disks provisioned for Oracle ASM Diskgroups.
+======================================================================================
+
+
+lsblk /dev/sdd
+lsblk /dev/sde
+lsblk /dev/sdf
+lsblk /dev/sdg
+
+fdisk -l /dev/sdd
+fdisk -l /dev/sde
+fdisk -l /dev/sdf
+fdisk -l /dev/sdg
+
+
+fdisk /dev/sdd
+n
+p
+<Enter>
+<Enter>
+<Enter>
+w
+
+
+fdisk /dev/sde
+n
+p
+<Enter>
+<Enter>
+<Enter>
+w
+
+
+fdisk /dev/sdf
+n
+p
+<Enter>
+<Enter>
+<Enter>
+w
+
+
+fdisk /dev/sdg
+n
+p
+<Enter>
+<Enter>
+<Enter>
+w
+
+
+
+
+
+<!--
+For larger than 2 TB Disks
+gdisk /dev/sde
+n
+p
+y
+//-->
+
+
+
+fdisk -l /dev/sdd
+fdisk -l /dev/sde
+fdisk -l /dev/sdf
+fdisk -l /dev/sdg
+
+lsblk /dev/sdd
+lsblk /dev/sde
+lsblk /dev/sdf
+lsblk /dev/sdg
+
+
+
+
+
+------- Worklogs Begins -----
+
+
+
+------- Worklogs Ends -----
+
+==========================================================================================================================
+
+
+
+==========================================================================================================================
+3.	Labeling new disks / Creating ASM Disks
+===============================================
+
+blkid | grep oracleasm
+
+cd /dev/oracleasm/disks/
+ls -ltr
+
+
+oracleasm scandisks
+oracleasm listdisks
+
+
+
+lsblk -f /dev/sdd
+
+oracleasm querydisk -p /dev/sdd1
+
+oracleasm createdisk DATA26 /dev/sdd1
+
+oracleasm querydisk -p /dev/sdd1
+
+lsblk -f /dev/sdd
+
+
+
+lsblk -f /dev/sde
+
+oracleasm querydisk -p /dev/sde1
+
+oracleasm createdisk DATA27 /dev/sde1
+
+oracleasm querydisk -p /dev/sde1
+
+lsblk -f /dev/sde
+
+
+
+lsblk -f /dev/sdf
+
+oracleasm querydisk -p /dev/sdf1
+
+oracleasm createdisk DATA28 /dev/sdf1
+
+oracleasm querydisk -p /dev/sdf1
+
+lsblk -f /dev/sdf
+
+
+
+lsblk -f /dev/sdg
+
+oracleasm querydisk -p /dev/sdg1
+
+oracleasm createdisk DATA29 /dev/sdg1
+
+oracleasm querydisk -p /dev/sdg1
+
+lsblk -f /dev/sdg
+
+
+
+
+
+
+
+ls -ltr
+
+oracleasm listdisks
+
+<!-- If the new disks are not listed then 
+oracleasm scandisks
+oracleasm listdisks
+//-->
+
+blkid | grep oracleasm
+
+------- Worklogs Begins -----
+
+
+------- Worklogs Ends -----
+
+==========================================================================================================================
+
+
+
+
+==========================================================================================================================
+4.	Adding new disks into existing Diskgroup - DATA_DG 
+===========================================================
+
+ps -ef|grep smon
+su - grid
+. oraenv
++ASM
+sqlplus / as sysasm
+
+
+
+SET LINES 200
+SET PAGES 500
+col PATH for a45
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk where HEADER_STATUS='PROVISIONED' ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME                           PATH                                 CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ------------------------------ --------------------------------------------- --------- ---------
+
+
+
+
+
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE
+from v$asm_disk ORDER BY PATH;  
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME                           PATH                                 CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ------------------------------ --------------------------------------------- --------- ---------
+
+
+
+
+
+SQL> set lines 200;
+set pages 200;
+col name for a30;
+select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME                           TOTAL_MB/1024 FREE_MB/1024 STATE
+------------------------------ ------------- ------------ -----------
+
+
+
+SQL> create diskgroup DUMMY_DATA_DG1 external redundancy disk
+'/dev/oracleasm/disks/DATA26',
+'/dev/oracleasm/disks/DATA27',
+'/dev/oracleasm/disks/DATA28',
+'/dev/oracleasm/disks/DATA29';
+
+
+
+
+SQL> set lines 200;
+set pages 200;
+col name for a30;
+select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME                           TOTAL_MB/1024 FREE_MB/1024 STATE
+------------------------------ ------------- ------------ -----------
+
+
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+no rows selected
+
+SQL>
+
+
+
+
+SQL> DROP DISKGROUP DUMMY_DATA_DG1;
+
+Diskgroup dropped.
+
+SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME             TOTAL_MB/1024 FREE_MB/1024 STATE
+---------------- ------------- ------------ -----------
+
+
+
+SQL>
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk where HEADER_STATUS='PROVISIONED' ORDER BY PATH;
+
+no rows selected
+
+SQL>
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+GROUP_NUMBER DISK_NUMBER NAME             PATH                           HEADER_STATU   TOTAL_MB    FREE_MB
+------------ ----------- ---------------- ------------------------------ ------------ ---------- ----------
+
+
+
+
+------- Worklogs Begins -----
+
+
+
+
+------- Worklogs Ends -----
+
+
+
+
+
+#### Add Disk Before the Lean Window and Enable Rebalance later in Lean Window - Begins ####
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+no rows selected
+
+SQL>
+
+
+<<Before Lean Window>>
+alter diskgroup DATA_DG1 add disk 
+'/dev/oracleasm/disks/DATA26' NAME DATA_DG1_0025, 
+'/dev/oracleasm/disks/DATA27' NAME DATA_DG1_0026,
+'/dev/oracleasm/disks/DATA28' NAME DATA_DG1_0027,
+'/dev/oracleasm/disks/DATA29' NAME DATA_DG1_0028
+rebalance power 0;
+
+Diskgroup altered.
+
+SQL>
+
+
+ALTER DISKGROUP DATA_DG1 REBALANCE POWER 8;
+SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME             TOTAL_MB/1024 FREE_MB/1024 STATE
+---------------- ------------- ------------ -----------
+
+
+
+SQL>
+
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+no rows selected
+
+SQL>
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME               TOTAL_MB    USED_MB    FREE_MB   PCT_USED   PCT_FREE
+---------------- ---------- ---------- ---------- ---------- ----------
+
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+------- Worklogs Begins -----
+
+
+------- Worklogs Ends -----
+
+
+
+
+
+<<<< Enabling Reblancing During the Lean Window >>>>
+
+ps -ef|grep smon
+su - grid
+. oraenv
++ASM
+sqlplus / as sysasm
+
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+SQL> !lscpu
+
+SQL> set time on
+SQL> alter diskgroup DATA_DG1 rebalance power 8;	 <--- Check (No. of CPUs / 2) - 1
+
+Diskgroup altered.
+
+02:00:23 SQL>
+02:00:24 SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+02:00:47 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+02:01:27 SQL> set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+02:02:16 SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+02:49:20 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+03:38:37 SQL> /
+
+no rows selected
+
+03:38:38 SQL>
+03:39:54 SQL> /
+
+no rows selected
+
+03:39:55 SQL>
+
+
+-- Validate ASM Alertlog as well regarding the ASM Rebalancing --
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+------- Worklogs Begins -----
+
+
+------- Worklogs Ends -----
+
+
+#### Add Disk Before the Lean Window and Enable Rebalance later in Lean Window - Ends ####
+
+
+
+
+
+
+
+#### Add Disk in Lean Window and Enable Rebalance immediately - Begins ####
+
+<<< During the Lean Window >>>
+
+<!-- 
+ps -ef|grep smon
+su - grid
+. oraenv
++ASM
+sqlplus / as sysasm
+//-->
+
+
+SQL> !lscpu
+
+
+SQL> select * from GV$ASM_OPERATION;
+
+no rows selected
+
+SQL>
+
+SQL> set time on
+
+
+alter diskgroup DATA_DG1 add disk 
+'/dev/oracleasm/disks/DATA26' NAME DATA_DG1_0025, 
+'/dev/oracleasm/disks/DATA27' NAME DATA_DG1_0026,
+'/dev/oracleasm/disks/DATA28' NAME DATA_DG1_0027,
+'/dev/oracleasm/disks/DATA29' NAME DATA_DG1_0028
+rebalance power 16;					<--- Check (No. of CPUs / 2) - 1
+
+
+
+SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME             TOTAL_MB/1024 FREE_MB/1024 STATE
+---------------- ------------- ------------ -----------
+
+
+
+SQL>
+
+
+SQL> select * from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+no rows selected
+
+SQL>
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME               TOTAL_MB    USED_MB    FREE_MB   PCT_USED   PCT_FREE
+---------------- ---------- ---------- ---------- ---------- ----------
+
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+SQL> set time on
+02:00:24 SQL> select * from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+02:00:47 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+
+02:01:27 SQL> set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+02:02:16 SQL> select * from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+
+02:07:40 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+02:07:45 SQL>
+
+
+
+03:38:37 SQL> /
+
+no rows selected
+
+03:38:38 SQL>
+03:39:54 SQL> /
+
+no rows selected
+
+03:39:55 SQL>
+
+
+
+-- Validate ASM Alertlog as well regarding the ASM Rebalancing --
+
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path, b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+[grid@tsbc461503001 ~]$ cd /u01/app/19.3.0/diag/asm/+asm/+ASM/trace
+[grid@tsbc461503001 trace]$ ls -ltr alert*
+-rw-r----- 1 grid oinstall 1070101 Nov  7 14:01 alert_+ASM.log
+[grid@tsbc461503001 trace]$ tail -100 alert_+ASM.log
+
+
+
+
+
+
+------- Worklogs Begins -----
+
+
+
+
+------- Worklogs Ends -----
+
+
+
+
+==========================================================================================================================
+
+
+
+<!--- Not Required for this particular activity //-->
+
+==========================================================================================================================
+5.	Removing the existing disks from the Diskgroup - DATA_DG 
+=================================================================
+
+The following older ASM disks needs to be removed from the existing Diskgroups.
+  512 GB x 12 	- DATA_DG1
+
+
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+                    0                                 0            0 /dev/oracleasm/disks/DATA36         FORMER
+                    1                                 0            0 /dev/oracleasm/disks/DATA33         FORMER
+                    2                                 0            0 /dev/oracleasm/disks/DATA35         FORMER
+                    3                                 0            0 /dev/oracleasm/disks/DATA34         FORMER
+                    4                                 0            0 /dev/oracleasm/disks/DATA31         FORMER
+                    5                                 0            0 /dev/oracleasm/disks/DATA32         FORMER
+***************                            ------------ ------------
+sum                                                   0            0
+
+DATA_DG1            0 DATA_DG1_0000             524,284      107,444 /dev/oracleasm/disks/DATA6          MEMBER
+                    1 DATA_DG1_0001             524,284      107,432 /dev/oracleasm/disks/DATA1          MEMBER
+                    2 DATA_DG1_0002             524,284      107,428 /dev/oracleasm/disks/DATA3          MEMBER
+                    3 DATA_DG1_0003             524,284      107,432 /dev/oracleasm/disks/DATA2          MEMBER
+
+                    4 DATA_DG1_0004             524,284      107,440 /dev/oracleasm/disks/DATA5          MEMBER
+                    5 DATA_DG1_0005             524,284      107,440 /dev/oracleasm/disks/DATA4          MEMBER
+                    6 DATA_DG1_0006             524,284      107,428 /dev/oracleasm/disks/DATA7          MEMBER
+                    7 DATA_DG1_0007             524,284      107,448 /dev/oracleasm/disks/DATA8          MEMBER
+                    8 DATA_DG1_0008             524,284      107,428 /dev/oracleasm/disks/DATA9          MEMBER
+                    9 DATA_DG1_0009             524,284      107,436 /dev/oracleasm/disks/DATA10         MEMBER
+                   10 DATA_DG1_0010             524,284      107,432 /dev/oracleasm/disks/DATA11         MEMBER
+                   11 DATA_DG1_0011             524,284      107,432 /dev/oracleasm/disks/DATA12         MEMBER
+                   12 DATA13                    524,284      107,440 /dev/oracleasm/disks/DATA13         MEMBER
+                   13 DATA14                    524,284      107,428 /dev/oracleasm/disks/DATA14         MEMBER
+                   14 DATA15                    524,284      107,432 /dev/oracleasm/disks/DATA15         MEMBER
+                   15 DATA_DG1_0016             524,284      107,420 /dev/oracleasm/disks/DATA16         MEMBER
+
+                   24 DATA_DG1_0025           1,048,572      214,884 /dev/oracleasm/disks/DATA25         MEMBER
+                   25 DATA_DG1_0026           1,048,572      214,876 /dev/oracleasm/disks/DATA26         MEMBER
+                   26 DATA_DG1_0027           1,048,572      214,896 /dev/oracleasm/disks/DATA27         MEMBER
+                   27 DATA_DG1_0028           1,048,572      214,884 /dev/oracleasm/disks/DATA28         MEMBER
+                   28 DATA_DG1_0029           1,048,572      214,896 /dev/oracleasm/disks/DATA29         MEMBER
+                   29 DATA_DG1_0030           1,048,572      214,888 /dev/oracleasm/disks/DATA30         MEMBER
+***************                            ------------ ------------
+sum                                          14,679,976    3,008,264
+
+
+
+
+
+sqlplus / as sysasm
+
+SQL> alter diskgroup DATA_DG1 drop disk 
+'DATA_DG1_0004','DATA_DG1_0005','DATA_DG1_0006','DATA_DG1_0007','DATA_DG1_0008','DATA_DG1_0009','DATA_DG1_0010','DATA_DG1_0011','DATA13','DATA14','DATA15','DATA_DG1_0016'
+rebalance power 32;  
+
+Diskgroup altered.
+
+SQL>
+
+
+SQL> select * from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+03:07:31 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+03:07:50 SQL>
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+
+
+SQL>
+
+SQL> col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+
+04:08:23 SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+no rows selected
+
+04:08:25 SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where state='DROPPING';
+
+GROUP_NUMBER DISK_NUMBER NAME             PATH                                HEADER_STATU     TOTAL_MB      FREE_MB
+------------ ----------- ---------------- ----------------------------------- ------------ ------------ ------------
+
+
+
+
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE 
+from v$asm_disk  
+where state='DROPPING'
+ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                                CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ----------------------------------- --------- ---------
+ 
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+
+04:09:55 SQL> select * from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+04:37:19 SQL> /
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+04:37:24 SQL>
+04:56:53 SQL> /
+
+no rows selected
+
+04:56:54 SQL> /
+
+no rows selected
+
+04:56:56 SQL> /
+
+no rows selected
+
+04:58:33 SQL>
+
+
+04:59:12 SQL> select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE
+from v$asm_disk
+where state='DROPPING'
+ORDER BY PATH;
+
+no rows selected
+
+04:59:15 SQL>
+
+
+04:59:31 SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER' order by PATH;
+
+GROUP_NUMBER DISK_NUMBER NAME             PATH                                HEADER_STATU     TOTAL_MB      FREE_MB
+------------ ----------- ---------------- ----------------------------------- ------------ ------------ ------------
+
+
+04:59:54 SQL> col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+05:00:33 SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME             TOTAL_MB/1024 FREE_MB/1024 STATE
+---------------- ------------- ------------ -----------
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+
+
+tail -20 alert_+ASM.log
+
+
+
+
+------- Worklogs Begins -----
+
+
+
+
+
+------- Worklogs Ends -----
+
+
+==========================================================================================================================
+
+
+
+==========================================================================================================================
+6.	Removing the ASM labels for the removed disks from Diskgroup - DATA_DG 
+================================================================================
+
+The following older ASM disks needs to be removed to reclaim the storage.
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+                    4                                 0            0 /dev/oracleasm/disks/DATA5          FORMER
+                    5                                 0            0 /dev/oracleasm/disks/DATA4          FORMER
+                    6                                 0            0 /dev/oracleasm/disks/DATA7          FORMER
+                    7                                 0            0 /dev/oracleasm/disks/DATA8          FORMER
+                    8                                 0            0 /dev/oracleasm/disks/DATA9          FORMER
+                    9                                 0            0 /dev/oracleasm/disks/DATA10         FORMER
+                    10                                0            0 /dev/oracleasm/disks/DATA11         FORMER
+                    11                                0            0 /dev/oracleasm/disks/DATA12         FORMER
+                    12                                0            0 /dev/oracleasm/disks/DATA13         FORMER
+                    13                                0            0 /dev/oracleasm/disks/DATA14         FORMER
+                    14                                0            0 /dev/oracleasm/disks/DATA15         FORMER
+                    15                                0            0 /dev/oracleasm/disks/DATA16         FORMER
+***************                            ------------ ------------
+sum                                                   0            0
+
+
+DATA_DG1            0 DATA_DG1_0000             524,284      107,444 /dev/oracleasm/disks/DATA6          MEMBER
+                    1 DATA_DG1_0001             524,284      107,432 /dev/oracleasm/disks/DATA1          MEMBER
+                    2 DATA_DG1_0002             524,284      107,428 /dev/oracleasm/disks/DATA3          MEMBER
+                    3 DATA_DG1_0003             524,284      107,432 /dev/oracleasm/disks/DATA2          MEMBER
+                   24 DATA_DG1_0025           1,048,572      214,884 /dev/oracleasm/disks/DATA25         MEMBER
+                   25 DATA_DG1_0026           1,048,572      214,876 /dev/oracleasm/disks/DATA26         MEMBER
+                   26 DATA_DG1_0027           1,048,572      214,896 /dev/oracleasm/disks/DATA27         MEMBER
+                   27 DATA_DG1_0028           1,048,572      214,884 /dev/oracleasm/disks/DATA28         MEMBER
+                   28 DATA_DG1_0029           1,048,572      214,896 /dev/oracleasm/disks/DATA29         MEMBER
+                   29 DATA_DG1_0030           1,048,572      214,888 /dev/oracleasm/disks/DATA30         MEMBER
+                   30 DATA_DG1_0031           1,048,572      214,888 /dev/oracleasm/disks/DATA31         MEMBER
+                   31 DATA_DG1_0032           1,048,572      214,888 /dev/oracleasm/disks/DATA32         MEMBER
+                   32 DATA_DG1_0033           1,048,572      214,888 /dev/oracleasm/disks/DATA33         MEMBER
+                   33 DATA_DG1_0034           1,048,572      214,888 /dev/oracleasm/disks/DATA34         MEMBER
+                   34 DATA_DG1_0035           1,048,572      214,888 /dev/oracleasm/disks/DATA35         MEMBER
+                   35 DATA_DG1_0036           1,048,572      214,888 /dev/oracleasm/disks/DATA36         MEMBER
+***************                            ------------ ------------
+sum                                          14,679,976    3,008,264
+
+
+
+
+
+
+cd /dev/oracleasm/disks
+ls -ltr
+
+oracleasm scandisks
+oracleasm listdisks
+
+
+lsblk
+lsblk -f 
+
+
+
+[root@prbc381503001 disks]# blkid | grep oracleasm
+/dev/sdg1: LABEL="DATA4" TYPE="oracleasm"
+/dev/sdf1: LABEL="DATA3" TYPE="oracleasm"
+/dev/sdq1: LABEL="DATA14" TYPE="oracleasm"
+/dev/sdu1: LABEL="DATA16" TYPE="oracleasm"
+/dev/sdr1: LABEL="DATA13" TYPE="oracleasm"
+/dev/sdl1: LABEL="DATA8" TYPE="oracleasm"
+/dev/sdd1: LABEL="DATA1" TYPE="oracleasm"
+/dev/sdi1: LABEL="DATA6" TYPE="oracleasm"
+/dev/sde1: LABEL="DATA2" TYPE="oracleasm"
+/dev/sdk1: LABEL="DATA7" TYPE="oracleasm"
+/dev/sds1: LABEL="DATA15" TYPE="oracleasm"
+/dev/sdh1: LABEL="DATA5" TYPE="oracleasm"
+/dev/sdm1: LABEL="DATA9" TYPE="oracleasm"
+/dev/sdn1: LABEL="DATA10" TYPE="oracleasm"
+/dev/sdo1: LABEL="DATA12" TYPE="oracleasm"
+/dev/sdp1: LABEL="DATA11" TYPE="oracleasm"
+/dev/sdaf1: LABEL="DATA28" TYPE="oracleasm"
+/dev/sdac1: LABEL="DATA25" TYPE="oracleasm"
+/dev/sdad1: LABEL="DATA26" TYPE="oracleasm"
+/dev/sdae1: LABEL="DATA27" TYPE="oracleasm"
+/dev/sdah1: LABEL="DATA30" TYPE="oracleasm"
+/dev/sdag1: LABEL="DATA29" TYPE="oracleasm"
+/dev/sdai1: LABEL="DATA31" TYPE="oracleasm"
+/dev/sdaj1: LABEL="DATA32" TYPE="oracleasm"
+/dev/sdak1: LABEL="DATA33" TYPE="oracleasm"
+/dev/sdal1: LABEL="DATA34" TYPE="oracleasm"
+/dev/sdam1: LABEL="DATA35" TYPE="oracleasm"
+/dev/sdan1: LABEL="DATA36" TYPE="oracleasm"
+[root@prbc381503001 disks]#
+
+
+
+lsblk -f | grep -i "DATA5"
+lsblk -f | grep -i "DATA4"
+lsblk -f | grep -i "DATA7"
+lsblk -f | grep -i "DATA8"
+lsblk -f | grep -i "DATA9"
+lsblk -f | grep -i "DATA10"
+lsblk -f | grep -i "DATA11"
+lsblk -f | grep -i "DATA12"
+lsblk -f | grep -i "DATA13"
+lsblk -f | grep -i "DATA14"
+lsblk -f | grep -i "DATA15"
+lsblk -f | grep -i "DATA16"
+
+
+
+
+sdh
+└─sdh1                     oracleasm   DATA5
+
+sdg
+└─sdg1                     oracleasm   DATA4
+
+sdk
+└─sdk1                     oracleasm   DATA7
+
+sdl
+└─sdl1                     oracleasm   DATA8
+
+sdm
+└─sdm1                     oracleasm   DATA9
+
+sdn
+└─sdn1                     oracleasm   DATA10
+
+sdp
+└─sdp1                     oracleasm   DATA11
+
+sdo
+└─sdo1                     oracleasm   DATA12
+
+sdr
+└─sdr1                     oracleasm   DATA13
+
+sdq
+└─sdq1                     oracleasm   DATA14
+
+sds
+└─sds1                     oracleasm   DATA15
+
+sdu
+└─sdu1                     oracleasm   DATA16
+
+
+
+/dev/sdh1: LABEL="DATA5" TYPE="oracleasm"
+/dev/sdg1: LABEL="DATA4" TYPE="oracleasm"
+/dev/sdk1: LABEL="DATA7" TYPE="oracleasm"
+/dev/sdl1: LABEL="DATA8" TYPE="oracleasm"
+/dev/sdm1: LABEL="DATA9" TYPE="oracleasm"
+/dev/sdn1: LABEL="DATA10" TYPE="oracleasm"
+/dev/sdp1: LABEL="DATA11" TYPE="oracleasm"
+/dev/sdo1: LABEL="DATA12" TYPE="oracleasm"
+/dev/sdr1: LABEL="DATA13" TYPE="oracleasm"
+/dev/sdq1: LABEL="DATA14" TYPE="oracleasm"
+/dev/sds1: LABEL="DATA15" TYPE="oracleasm"
+/dev/sdu1: LABEL="DATA16" TYPE="oracleasm"
+
+
+
+oracleasm querydisk -p /dev/sdh1
+oracleasm deletedisk DATA5
+oracleasm querydisk -p /dev/sdh1
+ls -ltr DATA5
+
+oracleasm querydisk -p /dev/sdg1
+oracleasm deletedisk DATA4
+oracleasm querydisk -p /dev/sdg1
+ls -ltr DATA4
+
+oracleasm querydisk -p /dev/sdk1
+oracleasm deletedisk DATA7
+oracleasm querydisk -p /dev/sdk1
+ls -ltr DATA7
+
+oracleasm querydisk -p /dev/sdl1
+oracleasm deletedisk DATA8
+oracleasm querydisk -p /dev/sdl1
+ls -ltr DATA8
+
+oracleasm querydisk -p /dev/sdm1
+oracleasm deletedisk DATA9
+oracleasm querydisk -p /dev/sdm1
+ls -ltr DATA9
+
+oracleasm querydisk -p /dev/sdn1
+oracleasm deletedisk DATA10
+oracleasm querydisk -p /dev/sdn1
+ls -ltr DATA10
+
+oracleasm querydisk -p /dev/sdp1
+oracleasm deletedisk DATA11
+oracleasm querydisk -p /dev/sdp1
+ls -ltr DATA11
+
+oracleasm querydisk -p /dev/sdo1
+oracleasm deletedisk DATA12
+oracleasm querydisk -p /dev/sdo1
+ls -ltr DATA12
+
+oracleasm querydisk -p /dev/sdr1
+oracleasm deletedisk DATA13
+oracleasm querydisk -p /dev/sdr1
+ls -ltr DATA13
+
+oracleasm querydisk -p /dev/sdq1
+oracleasm deletedisk DATA14
+oracleasm querydisk -p /dev/sdq1
+ls -ltr DATA14
+
+oracleasm querydisk -p /dev/sds1
+oracleasm deletedisk DATA15
+oracleasm querydisk -p /dev/sds1
+ls -ltr DATA15
+
+oracleasm querydisk -p /dev/sdu1
+oracleasm deletedisk DATA16
+oracleasm querydisk -p /dev/sdu1
+ls -ltr DATA16
+
+
+
+ls -ltr
+
+
+oracleasm scandisks
+oracleasm listdisks
+
+
+
+lsblk
+
+lsblk -f
+
+
+
+-----
+
+
+
+------ Worklog Begins -----
+
+
+
+------ Worklog Ends -----
+
+
+
+
+sdh
+└─sdh1                     oracleasm   DATA5
+
+sdg
+└─sdg1                     oracleasm   DATA4
+
+sdk
+└─sdk1                     oracleasm   DATA7
+
+sdl
+└─sdl1                     oracleasm   DATA8
+
+sdm
+└─sdm1                     oracleasm   DATA9
+
+sdn
+└─sdn1                     oracleasm   DATA10
+
+sdp
+└─sdp1                     oracleasm   DATA11
+
+sdo
+└─sdo1                     oracleasm   DATA12
+
+sdr
+└─sdr1                     oracleasm   DATA13
+
+sdq
+└─sdq1                     oracleasm   DATA14
+
+sds
+└─sds1                     oracleasm   DATA15
+
+sdu
+└─sdu1                     oracleasm   DATA16
+
+
+
+/dev/sdh1: LABEL="DATA5" TYPE="oracleasm"
+/dev/sdg1: LABEL="DATA4" TYPE="oracleasm"
+/dev/sdk1: LABEL="DATA7" TYPE="oracleasm"
+/dev/sdl1: LABEL="DATA8" TYPE="oracleasm"
+/dev/sdm1: LABEL="DATA9" TYPE="oracleasm"
+/dev/sdn1: LABEL="DATA10" TYPE="oracleasm"
+/dev/sdp1: LABEL="DATA11" TYPE="oracleasm"
+/dev/sdo1: LABEL="DATA12" TYPE="oracleasm"
+/dev/sdr1: LABEL="DATA13" TYPE="oracleasm"
+/dev/sdq1: LABEL="DATA14" TYPE="oracleasm"
+/dev/sds1: LABEL="DATA15" TYPE="oracleasm"
+/dev/sdu1: LABEL="DATA16" TYPE="oracleasm"
+
+
+
+
+
+
+
+------------------------
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+
+
+SQL> set lines 200;
+set pages 200;
+SELECT G.NAME,
+sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                               TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+------------------------------ ------------ ---------- ------------ ---------- ----------
+
+
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+no rows selected
+
+SQL>
+
+
+SQL> col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+----- Worklog Begins -----
+
+
+
+
+----- Worklog Ends -----
+
+
+
+
+
+cd /dev/oracleasm/disks
+ls -ltr
+
+
+
+lsblk -f /dev/sdh
+lsblk -f /dev/sdg
+lsblk -f /dev/sdk
+lsblk -f /dev/sdl
+lsblk -f /dev/sdm
+lsblk -f /dev/sdn
+lsblk -f /dev/sdp
+lsblk -f /dev/sdo
+lsblk -f /dev/sdr
+lsblk -f /dev/sdq
+lsblk -f /dev/sds
+lsblk -f /dev/sdu
+
+
+
+
+oracleasm querydisk -p /dev/sdh1
+ls -ltr DATA5
+
+oracleasm querydisk -p /dev/sdg1
+ls -ltr DATA4
+
+oracleasm querydisk -p /dev/sdk1
+ls -ltr DATA7
+
+oracleasm querydisk -p /dev/sdl1
+ls -ltr DATA8
+
+oracleasm querydisk -p /dev/sdm1
+ls -ltr DATA9
+
+oracleasm querydisk -p /dev/sdn1
+ls -ltr DATA10
+
+oracleasm querydisk -p /dev/sdp1
+ls -ltr DATA11
+
+oracleasm querydisk -p /dev/sdo1
+ls -ltr DATA12
+
+oracleasm querydisk -p /dev/sdr1
+ls -ltr DATA13
+
+oracleasm querydisk -p /dev/sdq1
+ls -ltr DATA14
+
+oracleasm querydisk -p /dev/sds1
+ls -ltr DATA15
+
+oracleasm querydisk -p /dev/sdu1
+ls -ltr DATA16
+
+
+
+
+oracleasm scandisks
+oracleasm listdisks
+
+
+***************************************************************
+Inform Unix team to remove the following 12 x 512G Disks
+/dev/sdh
+/dev/sdg
+/dev/sdk
+/dev/sdl
+/dev/sdm
+/dev/sdn
+/dev/sdp
+/dev/sdo
+/dev/sdr
+/dev/sdq
+/dev/sds
+/dev/sdu
+***************************************************************
+
+
+Hi @CS-India-UnixSupport
+
+New Disks (6 x 1TB) are added and removed the existing (12 x 512GB) disks successfully now. 
+
+Please find the disk details below and kindly remove them from OS end. 
+Service Request has been raised for the same -- INC
+
+/dev/sdh
+/dev/sdg
+/dev/sdk
+/dev/sdl
+/dev/sdm
+/dev/sdn
+/dev/sdp
+/dev/sdo
+/dev/sdr
+/dev/sdq
+/dev/sds
+/dev/sdu
+
+Note :  Please make sure to collect and share the lun details to Azure team for removing them from storage layer once this is done.
+
+
+Thanks,
+Kader Hussain S
+Oracle DBA Support.
+
+
+------
+
+
+
+
+-- After removed from OS Level
+
+
+cd /dev/oracleasm/disks
+ls -ltr
+
+lsblk -f /dev/sdh
+lsblk -f /dev/sdg
+lsblk -f /dev/sdk
+lsblk -f /dev/sdl
+lsblk -f /dev/sdm
+lsblk -f /dev/sdn
+lsblk -f /dev/sdp
+lsblk -f /dev/sdo
+lsblk -f /dev/sdr
+lsblk -f /dev/sdq
+lsblk -f /dev/sds
+lsblk -f /dev/sdu
+
+
+
+oracleasm querydisk -p /dev/sdh1
+
+oracleasm querydisk -p /dev/sdg1
+
+oracleasm querydisk -p /dev/sdk1
+
+oracleasm querydisk -p /dev/sdl1
+
+oracleasm querydisk -p /dev/sdm1
+
+oracleasm querydisk -p /dev/sdn1
+
+oracleasm querydisk -p /dev/sdp1
+
+oracleasm querydisk -p /dev/sdo1
+
+oracleasm querydisk -p /dev/sdr1
+
+oracleasm querydisk -p /dev/sdq1
+
+oracleasm querydisk -p /dev/sds1
+
+oracleasm querydisk -p /dev/sdu1
+
+
+
+lsblk
+
+lsblk -f 
+
+oracleasm scandisks
+oracleasm listdisks
+
+
+blkid | grep oracleasm
+
+
+----
+
+
+
+
+==========================================================================================================================
+
+
+
+
+
+
+<!-- ### ONLY FOR Larger Disks (i.e > 2TB) - Begins ### 
+
+
+SQL> create diskgroup DUMMY_DATA_DG1 external redundancy disk '/dev/oracleasm/disks/DATA101';
+create diskgroup DUMMY_DATA_DG1 external redundancy disk '/dev/oracleasm/disks/DATA101'
+*
+ERROR at line 1:
+ORA-15018: diskgroup cannot be created
+ORA-15099: disk '/dev/oracleasm/disks/DATA101' is larger than maximum size of 2097152 MBs
+
+
+SQL>
+
+
+
+SQL> set lines 200 pages 200
+SQL> select group_number,name,state,compatibility, database_compatibility from v$asm_diskgroup where NAME like '%DATA%';
+
+GROUP_NUMBER NAME                           STATE       COMPATIBILITY                                                DATABASE_COMPATIBILITY
+------------ ------------------------------ ----------- ------------------------------------------------------------ ------------------------------------------------------------
+           1 DATA_DG1                       MOUNTED     19.0.0.0.0                                                   10.1.0.0.0
+
+SQL> exit
+Disconnected from Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.10.0.0.0
+[grid@prbb081403001 ~]$ asmcmd
+ASMCMD> lsattr -l -G DATA_DG1
+Name                        Value
+access_control.enabled      FALSE
+access_control.umask        066
+appliance._partnering_type  GENERIC
+ate_conversion_done         true
+au_size                     4194304
+cell.smart_scan_capable     FALSE
+cell.sparse_dg              allnonsparse
+compatible.advm             19.0.0.0.0
+compatible.asm              19.0.0.0.0
+compatible.rdbms            10.1.0.0.0
+content.check               FALSE
+content.type                data
+content_hardcheck.enabled   FALSE
+disk_repair_time            12.0h
+failgroup_repair_time       24.0h
+idp.boundary                auto
+idp.type                    dynamic
+logical_sector_size         512
+phys_meta_replicated        true
+preferred_read.enabled      FALSE
+scrub_async_limit           1
+scrub_metadata.enabled      TRUE
+sector_size                 512
+thin_provisioned            FALSE
+vam_migration_done          false
+ASMCMD>
+
+
+[grid@dlmejtstdb1v ~]$ sqlplus / as sysasm
+
+SQL*Plus: Release 12.2.0.1.0 Production on Sat Apr 20 02:10:14 2024
+
+Copyright (c) 1982, 2016, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 12c Enterprise Edition Release 12.2.0.1.0 - 64bit Production
+
+SQL> create diskgroup DUMMY_DATA_DG1 external redundancy disk '/dev/oracleasm/disks/DATA101' ATTRIBUTE 'au_size' = '4M','compatible.asm' = '19.0.0.0.0','compatible.rdbms' = '19.0.0.0.0';
+
+Diskgroup created.
+
+SQL>
+
+
+SQL> set lines 200;
+set pages 200;
+col name for a30;
+select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;SQL> SQL> SQL>
+
+NAME                           TOTAL_MB/1024 FREE_MB/1024 STATE
+------------------------------ ------------- ------------ -----------
+
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+SQL> DROP DISKGROUP DUMMY_DATA_DG1;
+
+Diskgroup dropped.
+
+SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME                           TOTAL_MB/1024 FREE_MB/1024 STATE
+------------------------------ ------------- ------------ -----------
+
+
+SQL>
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+SQL> !lscpu
+Architecture:          x86_64
+CPU op-mode(s):        32-bit, 64-bit
+Byte Order:            Little Endian
+CPU(s):                8
+On-line CPU(s) list:   0-7
+Thread(s) per core:    2
+Core(s) per socket:    4
+Socket(s):             1
+NUMA node(s):          1
+Vendor ID:             GenuineIntel
+CPU family:            6
+Model:                 106
+Model name:            Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+Stepping:              6
+CPU MHz:               2793.437
+BogoMIPS:              5586.87
+Virtualization:        VT-x
+Hypervisor vendor:     Microsoft
+Virtualization type:   full
+L1d cache:             48K
+L1i cache:             32K
+L2 cache:              1280K
+L3 cache:              49152K
+NUMA node0 CPU(s):     0-7
+Flags:                 fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology aperfmperf eagerfpu pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single rsb_ctxsw tpr_shadow vnmi ept vpid fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq arch_capabilities
+
+SQL> 
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+no rows selected
+
+SQL>
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+GROUP_NUMBER DISK_NUMBER NAME             PATH                           HEADER_STATU   TOTAL_MB    FREE_MB
+------------ ----------- ---------------- ------------------------------ ------------ ---------- ----------
+
+
+
+
+
+
+
+<<< During the Lean Window >>>
+
+select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+
+alter diskgroup DATA_DG1 add disk '/dev/oracleasm/disks/DATA101' NAME DATA_DG1_101 rebalance power 3;		<--- Check (No. of CPUs / 2) - 1
+
+
+SQL> alter diskgroup DATA_DG1 add disk '/dev/oracleasm/disks/DATA101' NAME DATA_DG1_101 rebalance power 3;
+alter diskgroup DATA_DG1 add disk '/dev/oracleasm/disks/DATA101' NAME DATA_DG1_101 rebalance power 3
+*
+ERROR at line 1:
+ORA-15032: not all alterations performed
+ORA-15099: disk '/dev/oracleasm/disks/DATA101' is larger than maximum size of 2097152 MBs
+
+
+SQL>
+
+
+
+[grid@prbb081403001 ~]$ asmcmd
+ASMCMD> lsattr -l -G DATA_DG1
+Name                        Value
+access_control.enabled      FALSE
+access_control.umask        066
+appliance._partnering_type  GENERIC
+ate_conversion_done         true
+au_size                     4194304
+cell.smart_scan_capable     FALSE
+cell.sparse_dg              allnonsparse
+compatible.advm             19.0.0.0.0
+compatible.asm              19.0.0.0.0
+compatible.rdbms            10.1.0.0.0
+content.check               FALSE
+content.type                data
+content_hardcheck.enabled   FALSE
+disk_repair_time            12.0h
+failgroup_repair_time       24.0h
+idp.boundary                auto
+idp.type                    dynamic
+logical_sector_size         512
+phys_meta_replicated        true
+preferred_read.enabled      FALSE
+scrub_async_limit           1
+scrub_metadata.enabled      TRUE
+sector_size                 512
+thin_provisioned            FALSE
+vam_migration_done          false
+ASMCMD>
+
+
+ASMCMD> setattr -G DATA_DG1 compatible.rdbms 19.0.0.0.0
+ASMCMD>
+ASMCMD> lsattr -l -G DATA_DG1
+Name                        Value
+access_control.enabled      FALSE
+access_control.umask        066
+appliance._partnering_type  GENERIC
+ate_conversion_done         true
+au_size                     4194304
+cell.smart_scan_capable     FALSE
+cell.sparse_dg              allnonsparse
+compatible.advm             19.0.0.0.0
+compatible.asm              19.0.0.0.0
+compatible.rdbms            19.0.0.0.0
+content.check               FALSE
+content.type                data
+content_hardcheck.enabled   FALSE
+disk_repair_time            12.0h
+failgroup_repair_time       24.0h
+idp.boundary                auto
+idp.type                    dynamic
+logical_sector_size         512
+phys_meta_replicated        true
+preferred_read.enabled      FALSE
+scrub_async_limit           1
+scrub_metadata.enabled      TRUE
+sector_size                 512
+thin_provisioned            FALSE
+vam_migration_done          false
+ASMCMD>
+
+
+[grid@dlmejtstdb1v ~]$ sqlplus / as sysasm
+
+SQL*Plus: Release 12.2.0.1.0 Production on Sat Apr 20 02:22:30 2024
+
+Copyright (c) 1982, 2016, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 12c Enterprise Edition Release 12.2.0.1.0 - 64bit Production
+
+SQL>
+
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+no rows selected
+
+SQL>
+
+
+SQL> alter diskgroup DATA_DG1 add disk '/dev/oracleasm/disks/DATA101' NAME DATA_DG1_101 rebalance power 3;		<--- Check (No. of CPUs / 2) - 1
+
+Diskgroup altered.
+
+SQL> select name,total_mb/1024,free_mb/1024,state from v$asm_diskgroup;
+
+NAME                           TOTAL_MB/1024 FREE_MB/1024 STATE
+------------------------------ ------------- ------------ -----------
+
+
+SQL>
+
+
+SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+---
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+
+
+
+SQL> select GROUP_NUMBER,DISK_NUMBER,name,path,header_status,total_mb,free_mb from v$asm_disk where header_status='FORMER';
+
+no rows selected
+
+SQL>
+
+
+
+23:08:06 SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+
+
+
+----
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+---
+
+23:10:38 SQL> select INST_ID, OPERATION, STATE, POWER, SOFAR, EST_WORK, EST_RATE, EST_MINUTES from GV$ASM_OPERATION;
+
+   INST_ID OPERA STAT      POWER      SOFAR   EST_WORK   EST_RATE EST_MINUTES
+---------- ----- ---- ---------- ---------- ---------- ---------- -----------
+
+02:39:40 SQL>
+03:04:30 SQL> /
+
+no rows selected
+
+03:04:32 SQL>
+
+
+
+col LABEL for a8
+col NAME for a16
+col PATH for a30
+select GROUP_NUMBER,DISK_NUMBER,INCARNATION,MOUNT_STATUS,HEADER_STATUS,MODE_STATUS,STATE,TOTAL_MB/1024,FREE_MB/1024,NAME,PATH,CREATE_DATE,MOUNT_DATE from v$asm_disk  ORDER BY PATH;
+
+GROUP_NUMBER DISK_NUMBER INCARNATION MOUNT_S HEADER_STATU MODE_ST STATE    TOTAL_MB/1024 FREE_MB/1024 NAME             PATH                           CREATE_DA MOUNT_DAT
+------------ ----------- ----------- ------- ------------ ------- -------- ------------- ------------ ---------------- ------------------------------ --------- ---------
+
+
+
+set lines 200;
+set pages 200;
+SELECT G.NAME,
+       sum(b.total_mb)                                     total_mb,
+       sum((b.total_mb - b.free_mb))                        used_mb,
+       sum(B.FREE_MB)   free_mb,
+       decode(sum(b.total_mb),0,0,(ROUND((1- (sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_used,
+       decode(sum(b.total_mb),0,0,(ROUND(((sum(b.free_mb) / sum(b.total_mb)))*100, 2)))      pct_free
+FROM
+     v$asm_disk b,v$asm_diskgroup g
+where b.group_number = g.group_number (+)
+group by g.name;
+
+
+NAME                 TOTAL_MB    USED_MB      FREE_MB   PCT_USED   PCT_FREE
+---------------- ------------ ---------- ------------ ---------- ----------
+
+
+
+
+set pages 255
+set lines 255
+col path for a35
+col Diskgroup for a15
+col DiskName for a20
+col disk# for 999
+col total_mb for 999,999,999
+col free_mb for 999,999,999
+compute sum of total_mb on DiskGroup
+compute sum of free_mb on DiskGroup
+break on DiskGroup skip 1 on report
+
+select a.name DiskGroup, b.disk_number Disk#, b.name DiskName, b.total_mb, b.free_mb, b.path,
+b.header_status
+from v$asm_disk b, v$asm_diskgroup a
+where a.group_number (+)= b.group_number
+order by b.group_number, b.disk_number, b.name
+/
+
+DISKGROUP       DISK# DISKNAME                 TOTAL_MB      FREE_MB PATH                                HEADER_STATU
+--------------- ----- -------------------- ------------ ------------ ----------------------------------- ------------
+
+
+### ONLY FOR Larger Disks (i.e > 2TB) - Ends ### //-->
+
+

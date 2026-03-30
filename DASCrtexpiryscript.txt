@@ -1,0 +1,53 @@
+/u01/dbtop/general/scripts > cat DASCrtexpiry.sh
+set +x
+#!/bin/ksh
+###################################################################################################################################
+#Name               : DASCrtexpiry.sh
+#Version            : 1.0
+#Date               : 19-AUG-2024
+#
+#Description        : DAS Certificate Expiry Days Calculation
+#Author             : Ritesh Bose
+#
+#Modification History   :
+# Date               Version        Modifier             Description
+# 19-AUG-2024        1.0                                 Base Version
+#
+#
+###################################################################################################################################
+db=`ps -ef|egrep -vi 'grep|+ASM|+APX1|-MGMTDB'|grep pmon|awk '{print $8}'|cut -d '_' -f3|tail -1`
+OSID=`cat /etc/oratab|grep $db|awk -F: '{print $1}'`
+OHOME=`cat /etc/oratab|grep $db|awk -F: '{print $2}'`
+export ORACLE_SID=$OSID
+export ORACLE_HOME=$OHOME
+export PATH=$ORACLE_HOME/bin:$PATH
+cfile=/tmp/${HOSTNAME}_USER.crt
+touch /tmp/dasexp.txt
+chmod 777 /tmp/dasexp.txt
+
+wpath=`$ORACLE_HOME/bin/sqlplus -s "SESSION_MON/session_mon00@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${HOSTNAME})(PORT=1521))(CONNECT_DATA=(SERVER=dedicated)(SID=$OSID)))"<<eof
+
+set heading off
+SELECT wrl_parameter FROM v\\$encryption_wallet;
+exit;
+eof
+`
+
+
+Wpath=`echo $wpath|sed 's/.$//'`
+
+
+DNi=`$OHOME/bin/orapki wallet display -wallet "$Wpath" |head -7|tail -1`
+
+
+DN=`echo $DNi|cut -d ' ' -f2-`
+
+
+$OHOME/bin/orapki wallet export -wallet "$Wpath" -dn "$DN" -cert $cfile >/dev/null 2>&1
+
+
+VDATE=`$OHOME/bin/orapki cert display -cert $cfile | grep  "Valid Until:" | cut -d ':' -f2-`
+
+EDAYS=$(($(($(date -d "$VDATE" "+%s") - $(date "+%s")))/86400))
+
+echo $EDAYS>/tmp/dasexp.txt

@@ -1,0 +1,379 @@
+Upgrade SE to EE (CHG0121580)
+
+http://dlbysqlpraut1v.jdadelivers.com:81/
+
+1)Take expdp backup:
+
+vi expdp_CHG0121580_FULL_25JAN24.par
+
+full=y
+directory=DATA_PUMP_DIR_FB_NEW
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+FILESIZE=100G
+LOGFILE=expdp_CHG0121580_FULL_25JAN24.log                                           
+DUMPFILE=expdp_CHG0121580_FULL_25JAN24_%U.dmp  
+USERID='/AS SYSDBA'
+
+nohup expdp parfile=expdp_CHG0121580_FULL_25JAN24.par &
+
+2. crontab disable
+
+crontab -l > crontab_backup_jan25.txt   (backup)
+
+crontab -l | perl -nle 's/^([^#])/# $1/;print' | crontab
+
+OEM stop:
+
+ps -ef|grep agent      (/u01/app/oracle/product/agent/agent_13.4.0.0.0/bin)
+
+./emctl stop agent
+
+
+A) Pre-Implement Checks
+=======================
+SQL> set lines 200
+set pages 500
+SQL> SQL> COL PLATFORM_NAME FOR A30
+COL HOST_NAME FOR A30
+COL PARTITIONING FOR A10
+select HOST_NAME,INSTANCE_NAMSQL> E,LOG_MODE,CREATED,EDITION,VERSION,VALUE AS Partitioning,PLATFORM_NAME from v$instance,V$DATABASE,V$OPTION WHERE parameter
+='Partitioning';
+
+HOST_NAME                      INSTANCE_NAME    LOG_MODE     CREATED   EDITION VERSION           PARTITIONI PLATFORM_NAME
+------------------------------ ---------------- ------------ --------- ------- ----------------- ---------- ------------------------------
+kcsoftstscdb4v.jdadelivers.com SOFTS4DB         NOARCHIVELOG 18-DEC-23 SE2     19.0.0.0.0        FALSE      Linux x86 64-bit
+
+SQL> SET LINES 200
+SET PAGES 500
+col VERSION for a10
+col ACTION for a7
+col DESCRIPTION for a65
+col ACTION_TIME for a45
+col STATUS for a8
+select patch_id, patch_uid, status,ACTION,description,ACTION_TIME from dba_registry_sqlpatch;
+
+  PATCH_ID  PATCH_UID STATUS   ACTION  DESCRIPTION                                                       ACTION_TIME
+---------- ---------- -------- ------- ----------------------------------------------------------------- ---------------------------------------------
+  32545013   24175065 SUCCESS  APPLY   Database Release Update : 19.11.0.0.210420 (32545013)             18-DEC-23 05.01.02.911770 AM
+  32399816   24099425 SUCCESS  APPLY   OJVM RELEASE UPDATE: 19.11.0.0.210420 (32399816)                  18-DEC-23 05.05.31.313768 AM
+  34419443   24972075 SUCCESS  APPLY   Database Release Update : 19.17.0.0.221018 (34419443)             20-DEC-23 02.35.32.418468 AM
+  32399816   24099425 SUCCESS  ROLLBAC OJVM RELEASE UPDATE: 19.11.0.0.210420 (32399816)                  20-DEC-23 02.39.50.749056 AM
+                               K
+
+  34411846   24917919 SUCCESS  APPLY   OJVM RELEASE UPDATE: 19.17.0.0.221018 (34411846)                  20-DEC-23 02.39.50.752502 AM
+
+SQL>
+SQL> set line 200
+col COMP_ID format a10
+col COMP_NAME format a35
+col VERSION format a12
+select comp_name,comp_id,version,status from dba_registry  order by status;
+
+COMP_NAME                           COMP_ID    VERSION      STATUS
+----------------------------------- ---------- ------------ --------
+Oracle Real Application Clusters    RAC        19.0.0.0.0   OPTION O
+                                                            FF
+
+Oracle Database Packages and Types  CATPROC    19.0.0.0.0   VALID
+Oracle Workspace Manager            OWM        19.0.0.0.0   VALID
+Oracle XDK                          XML        19.0.0.0.0   VALID
+Oracle Database Java Packages       CATJAVA    19.0.0.0.0   VALID
+Oracle XML Database                 XDB        19.0.0.0.0   VALID
+Oracle Database Catalog Views       CATALOG    19.0.0.0.0   VALID
+JServer JAVA Virtual Machine        JAVAVM     19.0.0.0.0   VALID
+
+8 rows selected.
+
+SQL>
+SQL> select * from v$version;
+
+BANNER
+--------------------------------------------------------------------------------
+BANNER_FULL
+----------------------------------------------------------------------------------------------------------------------------------------------------------------
+BANNER_LEGACY                                                                        CON_ID
+-------------------------------------------------------------------------------- ----------
+Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production
+Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production
+Version 19.17.0.0.0
+Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production                    0
+
+
+SQL> col owner format a30
+select count(1),owner,object_type,status from dba_objects where status<>'VALID'
+group by owner,object_type,status
+order by owner;SQL>   2    3
+
+  COUNT(1) OWNER                          OBJECT_TYPE             STATUS
+---------- ------------------------------ ----------------------- --------
+         6 ABPPMGR                        PROCEDURE               INVALID
+         6 CRNMGR                         TRIGGER                 INVALID
+
+SQL> select count(*) from dba_objects where status='INVALID';
+
+  COUNT(*)
+----------
+        12
+
+SQL> select 'CREATE DIRECTORY '||DIRECTORY_NAME||' AS '''||DIRECTORY_PATH||''';'
+FROM all_directories
+order by directory_name
+/     2    3    4
+
+'CREATEDIRECTORY'||DIRECTORY_NAME||'AS'''||DIRECTORY_PATH||''';'
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+CREATE DIRECTORY DATA_PUMP_DIR AS '/backups/dbexp/SOFTS4DB';
+CREATE DIRECTORY DATA_PUMP_DIR_FB_NEW AS '/backup_fb/dbexp/SOFTS4DB/commvault_expdp_dumps';
+CREATE DIRECTORY DBMS_OPTIM_ADMINDIR AS '/u01/app/oracle/product/19.3.0/db_1/rdbms/admin';
+CREATE DIRECTORY DBMS_OPTIM_LOGDIR AS '/u01/app/oracle/product/19.3.0/db_1/cfgtoollogs';
+CREATE DIRECTORY JAVA$JOX$CUJS$DIRECTORY$ AS '/u01/app/oracle/product/19.3.0/db_1/javavm/admin/';
+CREATE DIRECTORY OPATCH_INST_DIR AS '/u01/app/oracle/product/19.3.0/db_1/OPatch';
+CREATE DIRECTORY OPATCH_LOG_DIR AS '/u01/app/oracle/product/19.3.0/db_1/rdbms/log';
+CREATE DIRECTORY OPATCH_SCRIPT_DIR AS '/u01/app/oracle/product/19.3.0/db_1/QOpatch';
+CREATE DIRECTORY ORACLE_BASE AS '/u01/app/oracle';
+CREATE DIRECTORY ORACLE_HOME AS '/u01/app/oracle/product/19.3.0/db_1';
+CREATE DIRECTORY ORACLE_OCM_CONFIG_DIR AS '/u01/app/oracle/product/19.3.0/db_1/ccr/state';
+CREATE DIRECTORY ORACLE_OCM_CONFIG_DIR2 AS '/u01/app/oracle/product/19.3.0/db_1/ccr/state';
+CREATE DIRECTORY XMLDIR AS '/u01/app/oracle/product/19.3.0/db_1/rdbms/xml';
+CREATE DIRECTORY XSDDIR AS '/u01/app/oracle/product/19.3.0/db_1/rdbms/xml/schema';
+
+14 rows selected.
+
+SQL> select 'GRANT '||p.PRIVILEGE||' ON DIRECTORY ' ||d.directory_name||' TO '||p.grantee||';'
+FROM dba_tab_privs p, dba_directories d
+ WHERE p.table_name=d.directory_name
+order by d.directory_name
+/    2    3    4    5
+
+'GRANT'||P.PRIVILEGE||'ONDIRECTORY'||D.DIRECTORY_NAME||'TO'||P.GRANTEE||';'
+--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+GRANT READ ON DIRECTORY DATA_PUMP_DIR TO EXP_FULL_DATABASE;
+GRANT WRITE ON DIRECTORY DATA_PUMP_DIR TO IMP_FULL_DATABASE;
+GRANT WRITE ON DIRECTORY DATA_PUMP_DIR TO EXP_FULL_DATABASE;
+GRANT READ ON DIRECTORY DATA_PUMP_DIR TO IMP_FULL_DATABASE;
+GRANT READ ON DIRECTORY DATA_PUMP_DIR_FB_NEW TO PUBLIC;
+GRANT WRITE ON DIRECTORY DATA_PUMP_DIR_FB_NEW TO CNTRLM;
+GRANT READ ON DIRECTORY DATA_PUMP_DIR_FB_NEW TO CNTRLM;
+GRANT WRITE ON DIRECTORY DATA_PUMP_DIR_FB_NEW TO PUBLIC;
+GRANT READ ON DIRECTORY ORACLE_OCM_CONFIG_DIR TO ORACLE_OCM;
+GRANT WRITE ON DIRECTORY ORACLE_OCM_CONFIG_DIR TO ORACLE_OCM;
+GRANT READ ON DIRECTORY ORACLE_OCM_CONFIG_DIR2 TO ORACLE_OCM;
+GRANT WRITE ON DIRECTORY ORACLE_OCM_CONFIG_DIR2 TO ORACLE_OCM;
+
+12 rows selected.
+
+SQL> set line 200
+col OWNER for a20
+col DB_LINK for a20
+col HOST for a40
+col USERNAME for a20
+col HOST for a10
+select OWNER, DB_LINK, USERNAME, HOST, CREATED from dba_db_links;
+
+OWNER                DB_LINK              USERNAME             HOST       CREATED
+-------------------- -------------------- -------------------- ---------- ---------
+SYS                  SYS_HUB                                   SOFTS4DB   18-DEC-23
+
+SQL> set line 200
+col LOG_USER for a11
+col PRIV_USER for a11
+col SCHEMA_USER for a11
+col WHAT for a70
+select JOB, PRIV_USER, LOG_USER, SCHEMA_USER, BROKEN, WHAT from dba_jobs;
+
+       JOB PRIV_USER   LOG_USER    SCHEMA_USER B WHAT
+---------- ----------- ----------- ----------- - ----------------------------------------------------------------------
+         1 PERFSTAT    PERFSTAT    PERFSTAT    N statspack.snap;
+
+
+-->downloaded software from scweb03 location(D:\Software\3rd_Party\Oracle\19.3_Database_linux) in the server /utlt using FTP
+
+
+
+--->Backup ORACLE_HOME and INVENTORY
+ 
+1. Shutdown Database 
+2. Stop Listener 
+3. Backup Oracle INVENTORY (/u01/app)
+4. Backup ORACLE_HOME (/u01/app/oracle/product/19.3.0/db_1)
+ 
+cd /u01/app
+tar -pcvf /backup_fb/dbexp/LLSDVDB1/UPGRADE_25JAN/Backup_OraInv.tar  oraInventory
+ 
+Backup oracle home
+ 
+cd /u01/app/oracle/product/19.3.0
+tar -pcvf /backup_fb/dbexp/LLSDVDB1/UPGRADE_25JAN/oracle_home_bkup.tar db_1
+
+
+-->For detaching the SE steps are below:
+
+cd $ORACLE_HOME/oui/bin
+ 
+$ORACLE_HOME/oui/bin/runInstaller -detachHome ORACLE_HOME=$ORACLE_HOME
+
+--> After detaching the SE we have to move db_1 to db_1_bkp and create a new directory as db_1
+
+--> copy the software from /utlt to home location (/u01/app/oracle/product/19.3.0/db_1)
+unzip the software 
+
+--> To install the software follow the below process:
+
+we have to start xming
+echo $DISPLAY
+xauth list
+
+Switch to oracle user
+Sudo su - oracle
+
+xauth add dlshidevdb1v.jdadelivers.com/unix:10  MIT-MAGIC-COOKIE-1  9b462f3c04092bdc08f566bdc9a0bdc4
+
+cd /u01/app/oracle/product/19.3.0/db_1
+
+export DISPLAY=localhost:10.0
+
+
+export CV_ASSUME_DISTID=RHEL7.9
+./runInstaller
+
+To execute the root scripts:
+sudo sh /u01/app/oracle/product/19.3.0/db_1/root.sh
+
+
+---> once installed copy all mandatory files to db_1 location:
+
+1) dbs
+--------
+cd db_1_bkp/dbs
+cp *.ora /u01/app/oracle/product/19.3.0/db_1/dbs
+
+2) network/admin
+-------------------
+cd /u01/app/oracle/product/19.3.0/db_1_bkp/network/admin
+cp *.ora /u01/app/oracle/product/19.3.0/db_1/network/admin
+
+3)wallet
+-----------
+cd /u01/app/oracle/product/19.3.0/db_1_bkp/network
+cp -R wallet /u01/app/oracle/product/19.3.0/db_1/network
+
+4)oraenv2.ksh file
+--------------------
+cd /u01/app/oracle/product/19.3.0/db_1_bkp/bin
+cp oraenv2.ksh /u01/app/oracle/product/19.3.0/db_1/bin
+
+
+-->Disable the partitioning:
+
+SELECT * FROM v$option WHERE parameter = 'Partitioning';
+
+shut down immediate;
+stop listener
+ 
+bash-4.2$ cd $ORACLE_HOME/bin
+bash-4.2$ pwd
+/u01/app/oracle/product/18.3.0/db_1/bin
+bash-4.2$ chopt disable partitioning
+
+-->check awr and disable statspack;
+ 
+SQL> show parameter control_management_pack_access ;
+
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+control_management_pack_access       string      DIAGNOSTIC+TUNING
+
+
+col interval format a30
+col log_user format a15
+set pages 99 lines 300
+col what format a20
+alter session set nls_date_format='DD-MON-YYYY hh24:mi:ss';
+select log_user,job,broken,failures,what,interval,this_date,last_date,next_date from dba_jobs where LOG_USER='PERFSTAT';
+
+LOG_USER               JOB B   FAILURES WHAT                 INTERVAL                       THIS_DATE            LAST_DATE            NEXT_DATE
+--------------- ---------- - ---------- -------------------- ------------------------------ -------------------- -------------------- --------------------
+PERFSTAT                 2 N          0 statspack.snap;      SYSDATE+1/48                                        08-MAY-2020 13:02:04 08-MAY-2020 13:32:04
+
+ conn perfstat/p3rfstat
+
+begin
+dbms_job.broken(1,TRUE);
+commit;
+end;
+/ 
+
+
+SQL> select log_user,job,broken,failures,what,interval,this_date,last_date,next_date from dba_jobs where LOG_USER='PERFSTAT';
+
+LOG_USER               JOB B   FAILURES WHAT                 INTERVAL                       THIS_DATE LAST_DATE NEXT_DATE
+--------------- ---------- - ---------- -------------------- ------------------------------ --------- --------- ---------
+PERFSTAT                 2 Y          0 statspack.snap;      SYSDATE+1/48                             08-MAY-20 01-JAN-00
+
+
+diasable on crontab stats pack status,stats pack purge
+
+
+
+select extract( day from snap_interval) *24*60+ extract( hour from snap_interval) *60+ extract( minute from snap_interval ) "Snapshot Interval",extract( day from retention) *24*60+ extract( hour from retention) *60+ extract( minute from retention ) "Retention Interval" from dba_hist_wr_control;
+
+
+Snapshot Interval Retention Interval
+----------------- ------------------
+               60              11520
+
+
+BEGIN
+DBMS_WORKLOAD_REPOSITORY.modify_snapshot_settings(
+    retention => 43200,        -- Minutes (= 30 Days). Current value retained if NULL.
+    interval  => 60);          -- Minutes. Current value retained if NULL.
+END;
+/
+
+
+ select extract( day from snap_interval) *24*60+ extract( hour from snap_interval) *60+ extract( minute from snap_interval ) "Snapshot Interval",extract( day from retention) *24*60+ extract( hour from retention) *60+ extract( minute from retention ) "Retention Interval" from dba_hist_wr_control;
+
+
+Snapshot Interval Retention Interval
+----------------- ------------------
+               60              43200
+
+
+drop statspack from database.
+
+@?/rdbms/admin/spdrop.sql
+
+
+cross check invalid and registery,patch details.
+
+-->Apply latest RU patch 
+
+SET LINES 200
+SET PAGES 500
+col VERSION for a10
+col ACTION for a10
+col DESCRIPTION for a65
+col ACTION_TIME for a45
+col STATUS for a8
+select patch_id, patch_uid, status,ACTION,description,ACTION_TIME from dba_registry_sqlpatch;
+
+$ORACLE_HOME/OPatch/opatch lspatches
+
+export PATH=$PATH:/u01/app/oracle/product/19.3.0/db_1/OPatch/
+
+Follow the readme document for instruction.
+
+-->run utlrp
+
+-->Enable the crontab 
+
+crontab -l | perl -nle 's/^#\s*([0-9*])/$1/;print' | crontab      (enabling for all jobs)
+
+Disable the statspack.
+
+
+--> Update in SMARAN about the server.
+
+
+
+

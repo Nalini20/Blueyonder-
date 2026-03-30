@@ -1,0 +1,53 @@
+INSERT INTO user_access_request VALUES ('MHARRIS_RW ','TSDGQPGE','tsbf481503011.jdadelivers.com','ABPPMGR,IGPMGR,WWFMGR,SCPOMGR,BATCHMGR','RW','NONPROD',04847240,SYSDATE,12,'Malaya.Swain@blueyonder.com','Rajesh Karande');
+
+
+
+
+login as: 1035807
+Last login: Wed Jun 28 01:07:51 2023 from 10.21.21.20
+******************************NOTICE********************************************
+
+
+
+This system is for the use of authorized users only.  Individuals using this sys                                                                                        tem without authority,or in excess of their authority, are subject to having all                                                                                         of their activities on this system monitored and recorded by systems personnel.                                                                                          In the course of monitoring individuals improperly using this system, or in th                                                                                        e course of system maintenance, the activities of authorized users may also be m                                                                                        onitored.  Anyone using this system expressly consents to such monitoring and is                                                                                         advised that if such monitoring reveals possible criminal activity or policy vi                                                                                        olation, system personnel may provide the evidence of such monitoring to law enf                                                                                        orcement or other officials.
+
+
+
+******************************NOTICE********************************************
+[1035807@sclxgc01 ~]$ sudo su - oracle
+Last login: Tue Aug  1 03:00:46 CDT 2023 on pts/1
+Valid Oracle SIDs are :
+                  EMDB
+                  RMANDB
+Enter the Oracle SID you require (def: EMDB):
+EMDB
+The Oracle base remains unchanged with value /u01/app/oracle
+
+Oracle SID is now EMDB, Oracle Home is /u01/app/oracle/product/12.2.0/db_1
+
+sclxgc01 : EMDB : oracle : /u01/app/oracle/ >
+-- > !sq
+sqlplus / as sysdba
+
+SQL*Plus: Release 12.2.0.1.0 Production on Tue Aug 1 05:58:14 2023
+
+Copyright (c) 1982, 2016, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 12c Standard Edition Release 12.2.0.1.0 - 64bit Production
+
+SQL> conn dbmonitor/monitor
+Connected.
+SQL> INSERT INTO user_access_request VALUES ('MHARRIS_RW ','TSDGQPGE','tsbf481503011.jdadelivers.com','ABPPMGR,IGPMGR,WWFMGR,SCPOMGR,BATCHMGR','RW','NONPROD',04847240,SYSDATE,12,'Malaya.Swain@blueyonder.com','Rajesh Karande');
+
+1 row created.
+
+SQL> commit;
+
+Commit complete.
+
+SQL>
+
+
+sclxgc01.jdadelivers.com

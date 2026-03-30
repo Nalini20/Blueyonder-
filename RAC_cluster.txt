@@ -1,0 +1,16 @@
+RAC and cluster
+
+  . oraenv
+ crsctl stat res -t
+ crsctl check crs
+ crsctl start crs
+ 
+ 
+. oraenv
++ASM1
+
+ crsctl start crs -wait ==>to start
+ 
+ crsctl stat res -t  ===> check the status
+ 
+crsctl check crs  ===> check everything comes online

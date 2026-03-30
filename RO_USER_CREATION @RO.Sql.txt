@@ -1,0 +1,110 @@
+/*
+############################################################################################################################
+#Name		:	ro_usr_crt.sql
+#Version	:	1.0
+#Date		:	16-MAR-2021
+#
+#Description	:	Creat RO user and provide read only access to the database schemas
+#Author         :   Rajesh BK
+#
+#Modification History	:
+# Date            Version     Modifier             Description
+# 16-MAR-2021     1.0                              Base Version    
+#
+#
+#
+############################################################################################################################
+*/
+SET SERVEROUTPUT ON
+SET SHOWMODE OFF
+SET LINES 1000 PAGES 1000
+ALTER SESSION SET NLS_DATE_FORMAT='DD-MON-YYYY hh24:mi';
+-- Input for Database schema to RW user need access
+PROMPT Enter schema names for which RO user need access ;
+ACCEPT obj_owner PROMPT "For multiple schemas, enter as 'SCHEMA1','SCHEMA2'. : ";
+-- Input RW users to be created
+ACCEPT new_ro_user PROMPT "Enter RO usernames. For multiple users, enter as 'user1','user2' : ";
+DECLARE
+	TYPE usr IS VARRAY(100) OF VARCHAR2(100);
+	v_obj_owner             usr:=usr(&obj_owner);
+	v_new_ro_user           usr:=usr(&new_ro_user);
+	v_role_name             VARCHAR2(30);
+	v_ro_usr_synym          VARCHAR2(30);
+	v_synym_cnt             NUMBER(10);
+	v_inst_name             VARCHAR2(20);
+	v_host_name             VARCHAR2(50);
+	v_date                  DATE;
+	e_user_exists 			EXCEPTION;
+    PRAGMA 					EXCEPTION_INIT(e_user_exists, -1920);
+BEGIN
+	FOR i IN v_new_ro_user.first..v_new_ro_user.last
+	LOOP
+		BEGIN
+			EXECUTE IMMEDIATE 'CREATE USER "'||UPPER(v_new_ro_user(i))||'" IDENTIFIED BY "'||UPPER(v_new_ro_user(i))||'123" DEFAULT TABLESPACE USERS TEMPORARY TABLESPACE TEMP';
+			EXECUTE IMMEDIATE 'GRANT CONNECT TO "'||UPPER(v_new_ro_user(i))||'"';
+		EXCEPTION
+			WHEN e_user_exists THEN
+				-- If RO user exist, print that USER aleady exist and proceed with assigning roles
+				DBMS_OUTPUT.PUT_LINE(CHR(10)||'User '||UPPER(v_new_ro_user(i))|| ' is already available in the database'||CHR(10)||'Proceeding with granting roles to the same user .........' ||CHR(10));
+			WHEN OTHERS THEN
+				RAISE_APPLICATION_ERROR(-20000,'Error while creating the RO user '||UPPER(v_new_ro_user(i))||CHR(10)||SQLCODE||':- '||SQLERRM);
+		END;
+		
+		FOR j IN v_obj_owner.first..v_obj_owner.last
+		LOOP
+			SELECT COALESCE((SELECT role FROM dba_roles WHERE role=UPPER(v_obj_owner(j))||'_READ_ONLY'),(SELECT role FROM dba_roles WHERE role=UPPER(v_obj_owner(j))||'_RO'),UPPER(v_obj_owner(j))||'_READ_ONLY') INTO v_role_name FROM DUAL;
+			BEGIN
+				EXECUTE IMMEDIATE 'CREATE ROLE '||v_role_name;
+			EXCEPTION
+				WHEN OTHERS THEN
+					NULL;
+			END;
+			
+			EXECUTE IMMEDIATE 'GRANT ' ||v_role_name||' TO "'||UPPER(v_new_ro_user(i))||'"';
+			
+			FOR obj IN (SELECT o.object_name FROM dba_objects o LEFT JOIN dba_nested_tables n ON o.object_name=n.table_name WHERE o.owner = UPPER(v_obj_owner(j)) AND o.object_type IN ('TABLE','VIEW') AND n.table_name IS NULL)
+			LOOP
+				BEGIN
+					EXECUTE IMMEDIATE 'GRANT SELECT ON '||v_obj_owner(j)||'.'||obj.object_name|| ' TO '||v_role_name;
+				EXCEPTION
+					WHEN OTHERS THEN
+						NULL;
+				END;
+				BEGIN
+					EXECUTE IMMEDIATE 'CREATE OR REPLACE SYNONYM "'||UPPER(v_new_ro_user(i))||'".'||obj.object_name|| ' FOR '||UPPER(v_obj_owner(j))||'.'||obj.object_name;
+				EXCEPTION
+					WHEN OTHERS THEN
+						NULL;
+				END;
+			END LOOP;
+		END LOOP;
+		-- Printing RO user details
+		DBMS_OUTPUT.PUT_LINE(CHR(10)||'RO User Details :' ||CHR(10)||'-----------------'||CHR(10));
+		DBMS_OUTPUT.PUT_LINE(RPAD('USERNAME',17,' ')||RPAD('ACCOUNT_STATUS',18,' ')||RPAD('DEFAULT_TABLESPACE',23,' ')||RPAD('TEMPORARY_TABLESPACE',30,' ')||'CREATED');
+		DBMS_OUTPUT.PUT_LINE(RPAD('--------------',17,' ')||RPAD('--------------',18,' ')||RPAD('-------------------',23,' ')||RPAD('----------------------',25,' ')||'--------------------');
+		FOR x IN (SELECT username,account_status,default_tablespace,temporary_tablespace,created FROM dba_users WHERE username=UPPER(v_new_ro_user(i)))
+		LOOP
+				DBMS_OUTPUT.PUT_LINE(RPAD(x.username,20,' ')||RPAD(x.account_status,20,' ')||RPAD(x.default_tablespace,25,' ')||RPAD(x.temporary_tablespace,20,' ')||x.created);
+		END LOOP;
+		-- Printing RO user roles
+		DBMS_OUTPUT.PUT_LINE(CHR(10)||'Details of Roles granted to RO User ' ||CHR(10));
+		DBMS_OUTPUT.PUT_LINE(RPAD('GRANTEE',20,' ')||'GRANTED_ROLE'||CHR(10)||RPAD('--------------',17,' ')||'--------------------');
+		FOR r IN (SELECT grantee, granted_role FROM dba_role_privs WHERE grantee=UPPER(v_new_ro_user(i)))
+		LOOP
+				DBMS_OUTPUT.PUT_LINE(RPAD(r.grantee,19,' ')||r.granted_role);
+		END LOOP;
+		-- Printing Synonym counts in RO users
+		DBMS_OUTPUT.PUT_LINE(CHR(10)||'Synonym count of RO User - "'||UPPER(v_new_ro_user(i))||'"'||CHR(10));
+		DBMS_OUTPUT.PUT_LINE(RPAD('OWNER',17,' ')||'SYNONYM_COUNT'||CHR(10)||RPAD('------------',15,' ')||'--------------');
+		--DBMS_OUTPUT.PUT_LINE('------------  		--------------');
+		SELECT owner,COUNT(1) INTO v_ro_usr_synym,v_synym_cnt FROM dba_synonyms WHERE owner=UPPER(v_new_ro_user(i)) GROUP BY owner;
+		DBMS_OUTPUT.PUT_LINE(RPAD(v_ro_usr_synym,20,' ')||v_synym_cnt);
+		-- Printing Database details
+	END LOOP;
+	DBMS_OUTPUT.PUT_LINE(CHR(10)||CHR(10)||RPAD('INSTANCE_NAME',25,' ')||RPAD('HOST_NAME',29,' ')||'DATE');
+	DBMS_OUTPUT.PUT_LINE(RPAD('-------------',18,' ')||RPAD('------------------------------',33,' ')||'------------');
+	SELECT instance_name,host_name,SYSDATE INTO v_inst_name,v_host_name,v_date FROM v$instance;
+	DBMS_OUTPUT.PUT_LINE(RPAD(v_inst_name,20,' ')||RPAD(v_host_name,33,' ')||v_date);
+END;
+/
+--EXIT;

@@ -1,0 +1,1101 @@
+login as: 1033974
+*****************************NOTICE*******************************************
+
+This system is for the use of authorized users only.  Individuals using this system without authority, or in excess of their authority, are subject to having all of their activities on this system monitored and recorded by systems personnel.  In the course of monitoring individuals improperly using this system, or in the course of system maintenance, the activities of authorized users may also be monitored. Anyone using this system expressly consents to such monitoring and is advised that if such monitoring reveals possible criminal activity or policy violation, system personnel may provide the evidence of such monitoring to law enforcement or other officials
+
+*****************************NOTICE*******************************************
+Register this system with Red Hat Insights: insights-client --register
+Create an account or view all your systems at https://red.ht/insights-dashboard
+Last login: Sat Nov 18 22:54:20 2023 from 10.197.8.139
+[1033974@tsba381403001 ~]$ sudo su - oracle
+Last login: Mon Mar 25 21:31:56 AEDT 2024 on pts/0
+Valid Oracle SIDs are :
+                  +ASM
+                  DVRSQ6ZI
+                  TSUVLKF4
+Enter the Oracle SID you require (def: +ASM):
+TSUVLKF4
+The Oracle base remains unchanged with value /u01/app/oracle
+
+Oracle SID is now TSUVLKF4, Oracle Home is /u01/app/oracle/product/19.3.0/db_1
+
+tsba381403001.jdadelivers.com : TSUVLKF4 : oracle : /u01/app/oracle >
+-- > sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Mon Mar 25 21:36:45 2024
+Version 19.21.0.0.0
+
+Copyright (c) 1982, 2022, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.21.0.0.0
+
+SQL> col DISK_FILE_PATH for a30
+SELECT NVL(a.name, '[CANDIDATE]') disk_group_name  , b.path disk_file_path  , b.name disk_file_name  , b.failgroup disk_file_fail_group FROM v$asm_diskgroup a RIGHT OUTER JOIN v$asm_disk b USING (group_number) ORDER BY a.name;SQL>
+
+DISK_GROUP_NAME                  DISK_FILE_PATH
+-------------------------------- ------------------------------
+DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA003
+DATA_DG1_003                   DATA_DG1_003
+
+DATA_DG1                         /dev/oracleasm/disks/DATA008
+DATA_DG1_008                   DATA_DG1_008
+
+DATA_DG1                         /dev/oracleasm/disks/DATA005
+DATA_DG1_005                   DATA_DG1_005
+
+
+DISK_GROUP_NAME                  DISK_FILE_PATH
+-------------------------------- ------------------------------
+DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA009
+DATA_DG1_009                   DATA_DG1_009
+
+DATA_DG1                         /dev/oracleasm/disks/DATA001
+DATA_DG1_001                   DATA_DG1_001
+
+DATA_DG1                         /dev/oracleasm/disks/DATA012
+DATA_DG1_012                   DATA_DG1_012
+
+
+DISK_GROUP_NAME                  DISK_FILE_PATH
+-------------------------------- ------------------------------
+DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA010
+DATA_DG1_010                   DATA_DG1_010
+
+DATA_DG1                         /dev/oracleasm/disks/DATA007
+DATA_DG1_007                   DATA_DG1_007
+
+DATA_DG1                         /dev/oracleasm/disks/DATA004
+DATA_DG1_004                   DATA_DG1_004
+
+
+DISK_GROUP_NAME                  DISK_FILE_PATH
+-------------------------------- ------------------------------
+DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA006
+DATA_DG1_006                   DATA_DG1_006
+
+DATA_DG1                         /dev/oracleasm/disks/DATA011
+DATA_DG1_011                   DATA_DG1_011
+
+DATA_DG1                         /dev/oracleasm/disks/DATA002
+DATA_DG1_002                   DATA_DG1_002
+
+
+12 rows selected.
+
+SQL> set linesize 332;
+SQL> /
+
+DISK_GROUP_NAME                  DISK_FILE_PATH                 DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+-------------------------------- ------------------------------ ------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA003   DATA_DG1_003                   DATA_DG1_003
+DATA_DG1                         /dev/oracleasm/disks/DATA008   DATA_DG1_008                   DATA_DG1_008
+DATA_DG1                         /dev/oracleasm/disks/DATA005   DATA_DG1_005                   DATA_DG1_005
+DATA_DG1                         /dev/oracleasm/disks/DATA009   DATA_DG1_009                   DATA_DG1_009
+DATA_DG1                         /dev/oracleasm/disks/DATA001   DATA_DG1_001                   DATA_DG1_001
+DATA_DG1                         /dev/oracleasm/disks/DATA012   DATA_DG1_012                   DATA_DG1_012
+DATA_DG1                         /dev/oracleasm/disks/DATA010   DATA_DG1_010                   DATA_DG1_010
+DATA_DG1                         /dev/oracleasm/disks/DATA007   DATA_DG1_007                   DATA_DG1_007
+DATA_DG1                         /dev/oracleasm/disks/DATA004   DATA_DG1_004                   DATA_DG1_004
+DATA_DG1                         /dev/oracleasm/disks/DATA006   DATA_DG1_006                   DATA_DG1_006
+DATA_DG1                         /dev/oracleasm/disks/DATA011   DATA_DG1_011                   DATA_DG1_011
+
+DISK_GROUP_NAME                  DISK_FILE_PATH                 DISK_FILE_NAME                 DISK_FILE_FAIL_GROUP
+-------------------------------- ------------------------------ ------------------------------ ------------------------------
+DATA_DG1                         /dev/oracleasm/disks/DATA002   DATA_DG1_002                   DATA_DG1_002
+
+12 rows selected.
+
+SQL> exit
+Disconnected from Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.21.0.0.0
+tsba381403001.jdadelivers.com : TSUVLKF4 : oracle : /u01/app/oracle >
+-- > su -
+Password:
+Last login: Mon Mar 25 20:34:37 AEDT 2024 on pts/1
+[root@tsba381403001 ~]# lsblk
+NAME                       MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+sda                          8:0    0  600G  0 disk
+└─sda1                       8:1    0  600G  0 part /mnt
+sdb                          8:16   0  256G  0 disk
+├─sdb1                       8:17   0  500M  0 part /boot
+├─sdb2                       8:18   0  255G  0 part
+│ ├─rootvg-tmplv           253:2    0   10G  0 lvm  /tmp
+│ ├─rootvg-usrlv           253:3    0   10G  0 lvm  /usr
+│ ├─rootvg-homelv          253:4    0    3G  0 lvm  /home
+│ ├─rootvg-varlv           253:5    0   12G  0 lvm  /var
+│ ├─rootvg-rootlv          253:6    0   20G  0 lvm  /
+│ ├─rootvg-optlv           253:7    0    6G  0 lvm  /opt
+│ └─rootvg-datalv          253:8    0   15G  0 lvm  /data
+├─sdb14                      8:30   0    4M  0 part
+└─sdb15                      8:31   0  495M  0 part /boot/efi
+sdc                          8:32   0  128G  0 disk
+└─sdc1                       8:33   0  128G  0 part
+  └─oraclevg-u01           253:1    0  128G  0 lvm  /u01
+sdd                          8:48   0    1T  0 disk
+└─sdd1                       8:49   0 1024G  0 part
+sde                          8:64   0    1T  0 disk
+└─sde1                       8:65   0 1024G  0 part
+sdf                          8:80   0    2T  0 disk
+└─sdf1                       8:81   0    2T  0 part
+  └─oraclebackupvg-backups 253:0    0    2T  0 lvm  /backups
+sdg                          8:96   0  512G  0 disk
+sdh                          8:112  0    1T  0 disk
+└─sdh1                       8:113  0 1024G  0 part
+sdi                          8:128  0    1T  0 disk
+└─sdi1                       8:129  0 1024G  0 part
+sdj                          8:144  0    1T  0 disk
+└─sdj1                       8:145  0 1024G  0 part
+sdk                          8:160  0    1T  0 disk
+└─sdk1                       8:161  0 1024G  0 part
+sdl                          8:176  0    1T  0 disk
+└─sdl1                       8:177  0 1024G  0 part
+sdm                          8:192  0    1T  0 disk
+└─sdm1                       8:193  0 1024G  0 part
+sdn                          8:208  0    1T  0 disk
+└─sdn1                       8:209  0 1024G  0 part
+sdo                          8:224  0    1T  0 disk
+└─sdo1                       8:225  0 1024G  0 part
+sdp                          8:240  0    1T  0 disk
+└─sdp1                       8:241  0 1024G  0 part
+sdq                         65:0    0    1T  0 disk
+└─sdq1                      65:1    0 1024G  0 part
+sdr                         65:16   0    1T  0 disk
+sds                         65:32   0    1T  0 disk
+sdt                         65:48   0    1T  0 disk
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+sds
+sdt
+[root@tsba381403001 ~]# fdisk -l /dev/sdq
+Disk /dev/sdq: 1 TiB, 1099511627776 bytes, 2147483648 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: dos
+Disk identifier: 0x7c9bcb97
+
+Device     Boot Start        End    Sectors  Size Id Type
+/dev/sdq1        2048 2147483647 2147481600 1024G 83 Linux
+[root@tsba381403001 ~]# fdisk  /dev/sdr
+
+Welcome to fdisk (util-linux 2.32.1).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+Device does not contain a recognized partition table.
+Created a new DOS disklabel with disk identifier 0xb7e9ce10.
+
+Command (m for help): n
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p): p
+Partition number (1-4, default 1):
+First sector (2048-2147483647, default 2048):
+Last sector, +sectors or +size{K,M,G,T,P} (2048-2147483647, default 2147483647):
+
+Created a new partition 1 of type 'Linux' and of size 1024 GiB.
+
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+
+[root@tsba381403001 ~]# fdisk -l /dev/sdr
+Disk /dev/sdr: 1 TiB, 1099511627776 bytes, 2147483648 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: dos
+Disk identifier: 0xb7e9ce10
+
+Device     Boot Start        End    Sectors  Size Id Type
+/dev/sdr1        2048 2147483647 2147481600 1024G 83 Linux
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1
+sds
+sdt
+[root@tsba381403001 ~]# fdisk  /dev/sds
+
+Welcome to fdisk (util-linux 2.32.1).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+Device does not contain a recognized partition table.
+Created a new DOS disklabel with disk identifier 0xf5720b9c.
+
+Command (m for help): n
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p): p
+Partition number (1-4, default 1):
+First sector (2048-2147483647, default 2048):
+Last sector, +sectors or +size{K,M,G,T,P} (2048-2147483647, default 2147483647):
+
+Created a new partition 1 of type 'Linux' and of size 1024 GiB.
+
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1
+sds
+└─sds1
+sdt
+[root@tsba381403001 ~]# fdisk  -l /dev/sdt
+Disk /dev/sdt: 1 TiB, 1099511627776 bytes, 2147483648 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+[root@tsba381403001 ~]# fdisk  -l /dev/sds
+Disk /dev/sds: 1 TiB, 1099511627776 bytes, 2147483648 sectors
+Units: sectors of 1 * 512 = 512 bytes
+Sector size (logical/physical): 512 bytes / 4096 bytes
+I/O size (minimum/optimal): 4096 bytes / 4096 bytes
+Disklabel type: dos
+Disk identifier: 0xf5720b9c
+
+Device     Boot Start        End    Sectors  Size Id Type
+/dev/sds1        2048 2147483647 2147481600 1024G 83 Linux
+[root@tsba381403001 ~]# fdisk  /dev/sdt
+
+Welcome to fdisk (util-linux 2.32.1).
+Changes will remain in memory only, until you decide to write them.
+Be careful before using the write command.
+
+Device does not contain a recognized partition table.
+Created a new DOS disklabel with disk identifier 0xc92dd548.
+
+Command (m for help): n
+Partition type
+   p   primary (0 primary, 0 extended, 4 free)
+   e   extended (container for logical partitions)
+Select (default p): p
+Partition number (1-4, default 1):
+First sector (2048-2147483647, default 2048):
+Last sector, +sectors or +size{K,M,G,T,P} (2048-2147483647, default 2147483647):
+
+Created a new partition 1 of type 'Linux' and of size 1024 GiB.
+
+Command (m for help): w
+The partition table has been altered.
+Calling ioctl() to re-read partition table.
+Syncing disks.
+
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1
+sds
+└─sds1
+sdt
+└─sdt1
+[root@tsba381403001 ~]# lsblk -l
+NAME                   MAJ:MIN RM  SIZE RO TYPE MOUNTPOINT
+sda                      8:0    0  600G  0 disk
+sda1                     8:1    0  600G  0 part /mnt
+sdb                      8:16   0  256G  0 disk
+sdb1                     8:17   0  500M  0 part /boot
+sdb2                     8:18   0  255G  0 part
+sdb14                    8:30   0    4M  0 part
+sdb15                    8:31   0  495M  0 part /boot/efi
+sdc                      8:32   0  128G  0 disk
+sdc1                     8:33   0  128G  0 part
+sdd                      8:48   0    1T  0 disk
+sdd1                     8:49   0 1024G  0 part
+sde                      8:64   0    1T  0 disk
+sde1                     8:65   0 1024G  0 part
+sdf                      8:80   0    2T  0 disk
+sdf1                     8:81   0    2T  0 part
+sdg                      8:96   0  512G  0 disk
+sdh                      8:112  0    1T  0 disk
+sdh1                     8:113  0 1024G  0 part
+sdi                      8:128  0    1T  0 disk
+sdi1                     8:129  0 1024G  0 part
+sdj                      8:144  0    1T  0 disk
+sdj1                     8:145  0 1024G  0 part
+sdk                      8:160  0    1T  0 disk
+sdk1                     8:161  0 1024G  0 part
+sdl                      8:176  0    1T  0 disk
+sdl1                     8:177  0 1024G  0 part
+sdm                      8:192  0    1T  0 disk
+sdm1                     8:193  0 1024G  0 part
+sdn                      8:208  0    1T  0 disk
+sdn1                     8:209  0 1024G  0 part
+sdo                      8:224  0    1T  0 disk
+sdo1                     8:225  0 1024G  0 part
+sdp                      8:240  0    1T  0 disk
+sdp1                     8:241  0 1024G  0 part
+sdq                     65:0    0    1T  0 disk
+sdq1                    65:1    0 1024G  0 part
+sdr                     65:16   0    1T  0 disk
+sdr1                    65:17   0 1024G  0 part
+sds                     65:32   0    1T  0 disk
+sds1                    65:33   0 1024G  0 part
+sdt                     65:48   0    1T  0 disk
+sdt1                    65:49   0 1024G  0 part
+oraclebackupvg-backups 253:0    0    2T  0 lvm  /backups
+oraclevg-u01           253:1    0  128G  0 lvm  /u01
+rootvg-tmplv           253:2    0   10G  0 lvm  /tmp
+rootvg-usrlv           253:3    0   10G  0 lvm  /usr
+rootvg-homelv          253:4    0    3G  0 lvm  /home
+rootvg-varlv           253:5    0   12G  0 lvm  /var
+rootvg-rootlv          253:6    0   20G  0 lvm  /
+rootvg-optlv           253:7    0    6G  0 lvm  /opt
+rootvg-datalv          253:8    0   15G  0 lvm  /data
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1
+sds
+└─sds1
+sdt
+└─sdt1
+[root@tsba381403001 ~]# oracleasm createdisk DATA013 /dev/sdr1
+Writing disk header: done
+Instantiating disk: done
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1                     oracleasm   DATA013
+sds
+└─sds1
+sdt
+└─sdt1
+[root@tsba381403001 ~]# oracleasm createdisk DATA014 /dev/sds1
+Writing disk header: done
+Instantiating disk: done
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1                     oracleasm   DATA013
+sds
+└─sds1                     oracleasm   DATA014
+sdt
+└─sdt1
+[root@tsba381403001 ~]# oracleasm createdisk DATA015 /dev/sdt1
+Writing disk header: done
+Instantiating disk: done
+[root@tsba381403001 ~]# lsblk -f
+NAME                       FSTYPE      LABEL   UUID                                   MOUNTPOINT
+sda
+└─sda1                     ext4                64a6123b-7c2d-46e2-a973-cb1930d538c7   /mnt
+sdb
+├─sdb1                     xfs                 12cd00ae-f792-4cd7-a92a-04a8554ac439   /boot
+├─sdb2                     LVM2_member         PdWL55-qIlK-A96n-2XJ9-D8bd-Svkk-FCMH8B
+│ ├─rootvg-tmplv           xfs                 81e139e8-ae40-48f7-a2af-46cf578a889b   /tmp
+│ ├─rootvg-usrlv           xfs                 346b8e2f-114c-435a-91cb-9ebbcff1b92c   /usr
+│ ├─rootvg-homelv          xfs                 ea8ff378-a3c4-4e95-b3bb-39fe9e5d65c2   /home
+│ ├─rootvg-varlv           xfs                 52dd8b3d-da25-4877-aee9-de024707218b   /var
+│ ├─rootvg-rootlv          xfs                 9c542500-f63c-43ca-bdb9-90b000ecb9eb   /
+│ ├─rootvg-optlv           xfs                 a54ce983-c874-4d28-82b6-ade53d6a8e52   /opt
+│ └─rootvg-datalv          xfs                 818f22e1-af0d-4dbd-85e9-654f68e4a816   /data
+├─sdb14
+└─sdb15                    vfat                7F84-A5AC                              /boot/efi
+sdc
+└─sdc1                     LVM2_member         UXXbDt-lGHi-kOTw-Ekyl-xXfj-32jq-djBr5p
+  └─oraclevg-u01           ext4                353eed6c-70b0-4618-87a8-9c85d7062fc0   /u01
+sdd
+└─sdd1                     oracleasm   DATA012
+sde
+└─sde1                     oracleasm   DATA011
+sdf
+└─sdf1                     LVM2_member         VhIeh0-0sjY-Obet-zLFM-0435-yrj9-9R41Kg
+  └─oraclebackupvg-backups ext4                733af54e-a6e9-4ab4-8fb6-a208b7060b9c   /backups
+sdg
+sdh
+└─sdh1                     oracleasm   DATA001
+sdi
+└─sdi1                     oracleasm   DATA002
+sdj
+└─sdj1                     oracleasm   DATA003
+sdk
+└─sdk1                     oracleasm   DATA004
+sdl
+└─sdl1                     oracleasm   DATA005
+sdm
+└─sdm1                     oracleasm   DATA006
+sdn
+└─sdn1                     oracleasm   DATA007
+sdo
+└─sdo1                     oracleasm   DATA008
+sdp
+└─sdp1                     oracleasm   DATA009
+sdq
+└─sdq1                     oracleasm   DATA010
+sdr
+└─sdr1                     oracleasm   DATA013
+sds
+└─sds1                     oracleasm   DATA014
+sdt
+└─sdt1                     oracleasm   DATA015
+[root@tsba381403001 ~]# oracleasm scandisks
+Reloading disk partitions: done
+Cleaning any stale ASM disks...
+Scanning system for ASM disks...
+[root@tsba381403001 ~]# oracleasm listdisks
+DATA001
+DATA002
+DATA003
+DATA004
+DATA005
+DATA006
+DATA007
+DATA008
+DATA009
+DATA010
+DATA011
+DATA012
+DATA013
+DATA014
+DATA015
+[root@tsba381403001 ~]# su -grid
+su: group rid does not exist
+[root@tsba381403001 ~]# su - grid
+Last login: Mon Mar 25 00:33:21 AEDT 2024
+[grid@tsba381403001 ~]$ cat /etc/oratab
+#Backup file is  /u01/app/19.3.0/crsdata/tsba381403001/output/oratab.bak.tsba381403001.grid line added by Agent
+#
+
+
+
+# This file is used by ORACLE utilities.  It is created by root.sh
+# and updated by either Database Configuration Assistant while creating
+# a database or ASM Configuration Assistant while creating ASM instance.
+
+# A colon, ':', is used as the field terminator.  A new line terminates
+# the entry.  Lines beginning with a pound sign, '#', are comments.
+#
+# Entries are of the form:
+#   $ORACLE_SID:$ORACLE_HOME:<N|Y>:
+#
+# The first and second fields are the system identifier and home
+# directory of the database respectively.  The third field indicates
+# to the dbstart utility that the database should , "Y", or should not,
+# "N", be brought up at system boot time.
+#
+# Multiple entries with the same $ORACLE_SID are not allowed.
+#
+#
++ASM:/u01/app/grid/19.3.0:N             # line added by Agent
+DVRSQ6ZI:/u01/app/oracle/product/19.3.0/db_1:N
+TSUVLKF4:/u01/app/oracle/product/19.3.0/db_1:N
+[grid@tsba381403001 ~]$ . oraenv
+ORACLE_SID = [grid] ? +ASM:
+ORACLE_HOME = [/u01/app/oracle] ? ^C
+[grid@tsba381403001 ~]$ . oraenv
+ORACLE_SID = [+ASM:] ? +ASM
+The Oracle base has been set to /u01/app/19.3.0
+[grid@tsba381403001 ~]$ sqlplus / as sysasm
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Mon Mar 25 22:03:25 2024
+Version 19.21.0.0.0
+
+Copyright (c) 1982, 2022, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 19c Enterprise Edition Release 19.0.0.0.0 - Production
+Version 19.21.0.0.0
+
+SQL> set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            0           0 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA015
+         1            0           1 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA014
+         1            0           2 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA013
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+
+15 rows selected.
+
+SQL> create diskgroup TEST_ADD_DISK external redundancy disk '/dev/oracleasm/disks/DATA013' ATTRIBUTE 'au_size'='4M';
+
+Diskgroup created.
+
+SQL> set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            0           0 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA015
+         1            0           1 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA014
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+         1            2           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK_0000             DATA013                         /dev/oracleasm/disks/DATA013
+
+15 rows selected.
+
+SQL> create diskgroup TEST_ADD_DISK01 external redundancy disk '/dev/oracleasm/disks/DATA014' ATTRIBUTE 'au_size'='4M';
+
+Diskgroup created.
+
+SQL>  set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            0           0 CLOSED  PROVISIONED  NORMAL      1048575                                                                /dev/oracleasm/disks/DATA015
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+         1            2           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK_0000             DATA013                         /dev/oracleasm/disks/DATA013
+         1            3           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK01_0000           DATA014                         /dev/oracleasm/disks/DATA014
+
+15 rows selected.
+
+SQL> create diskgroup TEST_ADD_DISK02 external redundancy disk '/dev/oracleasm/disks/DATA015' ATTRIBUTE 'au_size'='4M';
+
+Diskgroup created.
+
+SQL>   set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+         1            2           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK_0000             DATA013                         /dev/oracleasm/disks/DATA013
+         1            3           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK01_0000           DATA014                         /dev/oracleasm/disks/DATA014
+         1            4           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK02_0000           DATA015                         /dev/oracleasm/disks/DATA015
+
+15 rows selected.
+
+SQL> DROP diskgroup TEST_ADD_DISK_0000;
+DROP diskgroup TEST_ADD_DISK_0000
+*
+ERROR at line 1:
+ORA-15039: diskgroup not dropped
+ORA-15001: diskgroup "TEST_ADD_DISK_0000" does not exist or is not mounted
+
+
+SQL> DROP diskgroup TEST_ADD_DISK;
+
+Diskgroup dropped.
+
+SQL>  set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            0           0 CLOSED  FORMER       NORMAL      1048575                                                                /dev/oracleasm/disks/DATA013
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+         1            3           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK01_0000           DATA014                         /dev/oracleasm/disks/DATA014
+         1            4           0 CACHED  MEMBER       NORMAL      1048575 TEST_ADD_DISK02_0000           DATA015                         /dev/oracleasm/disks/DATA015
+
+15 rows selected.
+
+SQL> DROP diskgroup TEST_ADD_DISK01;
+
+Diskgroup dropped.
+
+SQL> DROP diskgroup TEST_ADD_DISK02;
+
+Diskgroup dropped.
+
+SQL>  set lines 200 pages 200
+col PATH for a30
+select INST_ID,GROUP_NUMBER,DISK_NUMBER,MOUNT_STATUS,HEADER_STATUS,STATE,OS_MB,NAME,LABEL,PATH from gv$asm_disk order by 1,2,3;SQL> SQL>
+
+   INST_ID GROUP_NUMBER DISK_NUMBER MOUNT_S HEADER_STATU STATE         OS_MB NAME                           LABEL                           PATH
+---------- ------------ ----------- ------- ------------ -------- ---------- ------------------------------ ------------------------------- ------------------------------
+         1            0           0 CLOSED  FORMER       NORMAL      1048575                                                                /dev/oracleasm/disks/DATA015
+         1            0           1 CLOSED  FORMER       NORMAL      1048575                                                                /dev/oracleasm/disks/DATA014
+         1            0           2 CLOSED  FORMER       NORMAL      1048575                                                                /dev/oracleasm/disks/DATA013
+         1            1           0 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_011                   DATA011                         /dev/oracleasm/disks/DATA011
+         1            1           1 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_012                   DATA012                         /dev/oracleasm/disks/DATA012
+         1            1          18 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_001                   DATA001                         /dev/oracleasm/disks/DATA001
+         1            1          19 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_002                   DATA002                         /dev/oracleasm/disks/DATA002
+         1            1          20 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_003                   DATA003                         /dev/oracleasm/disks/DATA003
+         1            1          21 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_004                   DATA004                         /dev/oracleasm/disks/DATA004
+         1            1          22 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_005                   DATA005                         /dev/oracleasm/disks/DATA005
+         1            1          23 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_006                   DATA006                         /dev/oracleasm/disks/DATA006
+         1            1          24 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_007                   DATA007                         /dev/oracleasm/disks/DATA007
+         1            1          25 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_008                   DATA008                         /dev/oracleasm/disks/DATA008
+         1            1          26 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_009                   DATA009                         /dev/oracleasm/disks/DATA009
+         1            1          27 CACHED  MEMBER       NORMAL      1048575 DATA_DG1_010                   DATA010                         /dev/oracleasm/disks/DATA010
+
+15 rows selected.
+
+SQL> !lscpu
+Architecture:        x86_64
+CPU op-mode(s):      32-bit, 64-bit
+Byte Order:          Little Endian
+CPU(s):              16
+On-line CPU(s) list: 0-15
+Thread(s) per core:  2
+Core(s) per socket:  8
+Socket(s):           1
+NUMA node(s):        1
+Vendor ID:           GenuineIntel
+CPU family:          6
+Model:               106
+Model name:          Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz
+Stepping:            6
+CPU MHz:             2800.000
+CPU max MHz:         2800.0000
+CPU min MHz:         800.0000
+BogoMIPS:            5586.87
+Virtualization:      VT-x
+Hypervisor vendor:   Microsoft
+Virtualization type: full
+L1d cache:           48K
+L1i cache:           32K
+L2 cache:            1280K
+L3 cache:            49152K
+NUMA node0 CPU(s):   0-15
+Flags:               fpu vme de pse tsc msr pae mce cx8 apic sep mtrr pge mca cmov pat pse36 clflush mmx fxsr sse sse2 ss ht syscall nx pdpe1gb rdtscp lm constant_tsc rep_good nopl xtopology tsc_reliable nonstop_tsc cpuid aperfmperf pni pclmulqdq vmx ssse3 fma cx16 pcid sse4_1 sse4_2 movbe popcnt tsc_deadline_timer aes xsave avx f16c rdrand hypervisor lahf_lm abm 3dnowprefetch invpcid_single tpr_shadow vnmi ept vpid ept_ad fsgsbase tsc_adjust bmi1 hle avx2 smep bmi2 erms invpcid rtm avx512f avx512dq rdseed adx smap avx512ifma clflushopt clwb avx512cd sha_ni avx512bw avx512vl xsaveopt xsavec xgetbv1 xsaves avx512vbmi umip avx512_vbmi2 gfni vaes vpclmulqdq avx512_vnni avx512_bitalg avx512_vpopcntdq la57 rdpid fsrm arch_capabilities
+
+SQL> set linesize 332;
+select name,state,total_mb/1024 TOTAL_GB ,free_mb/1024 FREE_GB, ((free_mb/total_mb)*100) " %FREE ", 100-((free_mb/total_mb)*100) "%USED" from v$asm_diskgroup;
+SQL>
+NAME                           STATE         TOTAL_GB    FREE_GB     %FREE       %USED
+------------------------------ ----------- ---------- ---------- ---------- ----------
+DATA_DG1                       MOUNTED     12287.9531 1770.42188 14.4077851 85.5922149
+
+SQL> ALTER DISKGROUP DATA_DG1 ADD DISK '/dev/oracleasm/disks/DATA013' NAME DATA_DG1_013,
+                                  '/dev/oracleasm/disks/DATA014' NAME DATA_DG1_014,
+                                                                  '/dev/oracleasm/disks/DATA015' NAME DATA_DG1_015' rebalance power 8;   2    3
+                                                                  '/dev/oracleasm/disks/DATA015' NAME DATA_DG1_015' rebalance power 8
+                                                                                                                  *
+ERROR at line 3:
+ORA-01756: quoted string not properly terminated
+
+
+SQL> ALTER DISKGROUP DATA_DG1 ADD DISK '/dev/oracleasm/disks/DATA013' NAME DATA_DG1_013,
+                                  '/dev/oracleasm/disks/DATA014' NAME DATA_DG1_014,
+                                                                  '/dev/oracleasm/disks/DATA015' NAME DATA_DG1_015 rebalance power 8;   2    3
+
+Diskgroup altered.
+
+SQL>  set linesize 332;
+select name,state,total_mb/1024 TOTAL_GB ,free_mb/1024 FREE_GB, ((free_mb/total_mb)*100) " %FREE ", 100-((free_mb/total_mb)*100) "%USED" from v$asm_diskgroup;SQL>
+
+NAME                           STATE         TOTAL_GB    FREE_GB     %FREE       %USED
+------------------------------ ----------- ---------- ---------- ---------- ----------
+DATA_DG1                       MOUNTED     15359.9414   4842.375 31.5259992 68.4740008
+
+SQL> select * from v$asm_operation;
+
+GROUP_NUMBER OPERA PASS      STAT      POWER     ACTUAL      SOFAR   EST_WORK   EST_RATE EST_MINUTES ERROR_CODE                                       CON_ID
+------------ ----- --------- ---- ---------- ---------- ---------- ---------- ---------- ----------- -------------------------------------------- ----------
+           1 REBAL COMPACT   WAIT          8          8          0          0          0           0                                                       0
+           1 REBAL REBALANCE RUN           8          8       9750     538490       8778          60                                                       0
+           1 REBAL REBUILD   DONE          8          8          0          0          0           0                                                       0
+
+SQL> /
+
+GROUP_NUMBER OPERA PASS      STAT      POWER     ACTUAL      SOFAR   EST_WORK   EST_RATE EST_MINUTES ERROR_CODE                                       CON_ID
+------------ ----- --------- ---- ---------- ---------- ---------- ---------- ---------- ----------- -------------------------------------------- ----------
+           1 REBAL COMPACT   WAIT          8          8          0          0          0           0                                                       0
+           1 REBAL REBALANCE RUN           8          8      17182     538490       8811          59                                                       0
+           1 REBAL REBUILD   DONE          8          8          0          0          0           0                                                       0
+
+SQL> /
+
+GROUP_NUMBER OPERA PASS      STAT      POWER     ACTUAL      SOFAR   EST_WORK   EST_RATE EST_MINUTES ERROR_CODE                                       CON_ID
+------------ ----- --------- ---- ---------- ---------- ---------- ---------- ---------- ----------- -------------------------------------------- ----------
+           1 REBAL COMPACT   WAIT          8          8          0          0          0           0                                                       0
+           1 REBAL REBALANCE RUN           8          8      20583     538490       8781          58                                                       0
+           1 REBAL REBUILD   DONE          8          8          0          0          0           0                                                       0
+
+SQL> /
+
+GROUP_NUMBER OPERA PASS      STAT      POWER     ACTUAL      SOFAR   EST_WORK   EST_RATE EST_MINUTES ERROR_CODE                                       CON_ID
+------------ ----- --------- ---- ---------- ---------- ---------- ---------- ---------- ----------- -------------------------------------------- ----------
+           1 REBAL COMPACT   WAIT          8          8          0          0          0           0                                                       0
+           1 REBAL REBALANCE RUN           8          8      31568     538490       8791          57                                                       0
+           1 REBAL REBUILD   DONE          8          8          0          0          0           0                                                       0
+
+

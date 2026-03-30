@@ -1,0 +1,100 @@
+
+col HYBRID for a15;
+col TOP_FREQ for a8;
+SELECT dbms_stats.Get_prefs('ENABLE_HYBRID_HISTOGRAMS')  AS hybrid,
+dbms_stats.get_prefs('ENABLE_TOP_FREQ_HISTOGRAMS') AS top_freq
+FROM   dual;
+ 
+==========================
+output  will show 3
+ 
+HYBRID               TOP_FREQ
+
+-------------------- ----------
+
+3                    3
+
+ ==================================
+then disable
+ 
+BEGIN
+
+   dbms_stats.set_global_prefs(pname => 'ENABLE_HYBRID_HISTOGRAMS', pvalue => 0);
+
+   dbms_stats.set_global_prefs(pname => 'ENABLE_TOP_FREQ_HISTOGRAMS', pvalue => 0);
+
+end;
+
+/
+ 
+then again run select command
+
+HYBRID          TOP_FREQ
+
+--------------- --------
+
+0               0
+ 
+SQL> !hostname
+
+prbc321403001.jdadelivers.com
+
+============================================================================================================
+Disable  SQL Tuning Advisor and Auto Space Advisor 
+
+SELECT CLIENT_NAME, STATUS FROM DBA_AUTOTASK_CLIENT;
+ 
+SQL> exec DBMS_AUTO_TASK_ADMIN.DISABLE('AUTO SPACE ADVISOR',NULL, NULL);
+ 
+
+
+SQL> exec DBMS_AUTO_TASK_ADMIN.DISABLE('SQL TUNING ADVISOR',NULL, NULL);
+ 
+
+==========================================================
+Auto task finding queries:
+===========
+
+SELECT CLIENT_NAME, STATUS FROM DBA_AUTOTASK_CLIENT;
+ 
+SELECT 
+
+    task_name, 
+
+    execution_start, 
+
+    execution_end, 
+
+    status 
+
+FROM 
+
+    dba_advisor_tasks 
+
+WHERE 
+
+    advisor_name = 'SQL Tuning Advisor' 
+
+ORDER BY 
+
+    execution_start DESC;
+
+ 
+set lines 200 pages 200
+
+col start_date for a20
+
+col window_name format a17
+
+col RESOURCE_PLAN format a25
+
+col LAST_START_DATE format a50
+
+col duration format a15
+
+col enabled format a5
+
+select WINDOW_NAME,START_DATE,LAST_START_DATE,DURATION,ENABLED,ACTIVE from DBA_SCHEDULER_WINDOWS;
+ 
+select client_name, status, window_group from dba_autotask_client;
+ 

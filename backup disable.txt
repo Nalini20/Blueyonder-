@@ -1,0 +1,78 @@
+query to check the rman backup run status
+
+set pages 5000;
+set lines 350;
+col STATUS format a9
+col hrs format 999.99
+select
+SESSION_KEY, INPUT_TYPE, STATUS,
+to_char(START_TIME,'mm/dd/yy hh24:mi') start_time,
+to_char(END_TIME,'mm/dd/yy hh24:mi')   end_time,
+elapsed_seconds/3600                   hrs
+from V$RMAN_BACKUP_JOB_DETAILS
+--where INPUT_TYPE='DB INCR'
+order by session_key;
+ 
+set pages 5000;
+set lines 350;
+col TIME_TAKEN_DISPLAY format a20;
+col OUTPUT_BYTES_DISPLAY format a20;
+SELECT b.command_id,b.status, to_char(b.start_time, 'MM-DD-YYYY HH24:MI') "Start_TIME", b.time_taken_display,b.input_type, b.output_bytes_display FROM v$rman_backup_job_details b
+WHERE (b.start_time > (SYSDATE - 4)) order by 3 desc;
+
+===============
+[root@tsbc651503011 ~]# su - grid
+Last login: Fri Jul 18 01:49:05 MST 2025
+[grid@tsbc651503011 ~]$ . oraenv
+ORACLE_SID = [grid] ? +ASM
+The Oracle base has been set to /u01/app/19.3.0
+[grid@tsbc651503011 ~]$
+[grid@tsbc651503011 ~]$
+[grid@tsbc651503011 ~]$ asmcmd
+ASMCMD> lsdg
+State    Type    Rebal  Sector  Logical_Sector  Block       AU  Total_MB  Free_MB  Req_mir_free_MB  Usable_file_MB  Offline_disks  Voting_files  Name
+MOUNTED  EXTERN  N         512             512   4096  4194304  11009964  4710152                0         4710152              0             N  DATA_DG1/
+ASMCMD> cd DATA_DG1/
+ASMCMD> ls -lrt
+WARNING: option 'r' is deprecated for 'ls'
+please use 'reverse'
+
+Type      Redund  Striped  Time         Sys  Name
+                                        Y    ASM/
+                                        Y    TSMD6ASZ/
+                                        N    control/
+                                        N    oradata/
+                                        N    redo/
+PASSWORD  UNPROT  COARSE   APR 07 2023  N    orapwasm => +DATA_DG1/ASM/PASSWORD/pwdasm.256.1133527683
+ASMCMD> ls
+ASM/
+TSMD6ASZ/
+control/
+oradata/
+orapwasm
+redo/
+ASMCMD> cd TSMD6ASZ/
+ASMCMD> ls
+ARCHIVELOG/
+CONTROLFILE/
+DATAFILE/
+ONLINELOG/
+PARAMETERFILE/
+PASSWORD/
+TEMPFILE/
+ASMCMD> du ARCHIVELOG/
+Used_MB      Mirror_used_MB
+  46324               46324
+ASMCMD> cd ARCHIVELOG/
+ASMCMD> ls
+2024_10_27/
+ASMCMD> rm 2024_10_27/
+ORA-15032: not all alterations performed
+ORA-15177: cannot operate on system aliases (DBD ERROR: OCIStmtExecute)
+ASMCMD> ls
+2024_10_27/
+ASMCMD> cd 2024_10_27/
+ASMCMD> ls
+thread_1_seq_1.282.1183444977
+ASMCMD> rm thread_1_seq_1.282.1183444977
+ASMCMD>

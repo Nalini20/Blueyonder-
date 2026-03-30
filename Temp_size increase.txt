@@ -1,0 +1,120 @@
+To alter the temp size:
+
+alter tablespace TEMP add tempfile '/u03/oradata/ALSTSTSS/temp_05.dbf' size 1g autoextend on maxsize 20g;
+to check ASM disk size[in GB]:
+
+set lines 300
+select name,state,total_mb/1024 TOTAL_GB ,free_mb/1024 FREE_GB, ((free_mb/total_mb)*100) " %FREE ", 100-((free_mb/total_mb)*100) "%USED" from v$asm_diskgroup;
+
+===================================
+
+SELECT tablespace_name, bigfile FROM dba_tablespaces;
+
+
+====================================
+To check the temp size:
+
+set pages 200
+set lines 200
+col tablespace_name format a30 head 'Tablespace|Name'
+col total format 999.99 head 'Total(GB)'
+col used format 999.99 head 'Used(GB)'
+col free format 999.99 head 'Free(GB)'
+col pct format 999 head 'Pct|Used'
+col next_extent format 999,999 head 'Next|Extent(KB)'
+col Contents format a4 head 'Cont'
+col Logging format a3 head 'Log'
+col Extent_Management format a3 head 'Ext|Mgt'
+col Allocation_Type format a5 head 'Alloc|Type'
+select
+a.TABLESPACE_NAME,
+trunc(a.total,2) TOTAL_GB,
+trunc(nvl(b.used,0),2) USED_GB,
+trunc(nvl(a.total-b.used,0),2) FREE_GB,
+trunc(nvl((b.used/a.total)*100,0),2) PCT_USED
+from
+(select TABLESPACE_NAME,
+sum(maxbytes)/(1024*1024*1024) total
+from sys.dba_temp_files
+group by TABLESPACE_NAME) a,
+(select tbs.tablespace_name,tot.bytes/1024/1024/1024-sum(nvl(fre.bytes,0))/1024/1024/1024 used from dba_free_space fre, dba_tablespaces tbs,
+(select tablespace_name, sum(bytes) bytes from dba_temp_files group by tablespace_name) tot
+--(select sum(bytes)/1024 Kbytes_free,max(bytes)/1024 largest,tablespace_name from sys.dba_free_space group by tablespace_name ) m
+where tot.tablespace_name = tbs.tablespace_name
+and fre.tablespace_name(+) = tbs.tablespace_name
+group by tbs.tablespace_name,tot.bytes/1024/1024/1024) b where a.TABLESPACE_NAME=b.TABLESPACE_NAME(+);
+
+To check the temp datafile:
+
+set pages 200
+set lines 200
+select dd.tablespace_name TABLESPACE_NAME,dd.file_id,dd.file_name,dd.bytes/1024/1024 Size_MB,dd.autoextensible,dd.maxbytes/1024/1024 MAXSIZE_MB,df.CREATION_TIME
+from dba_temp_files dd, v$tempfile df where df.name=dd.file_name and tablespace_name='&TABLESPACENAME' order by 1,2,6;
+
+
+
+Tablespace
+Name                             TOTAL_GB    USED_GB    FREE_GB   PCT_USED
+------------------------------ ---------- ---------- ---------- ----------
+TEMP                                  210     123.01      86.98      58.57
+
+============
+To check TEMP useage:
+
+set linesize 250 pagesize 999
+col logon_time for a20
+col username format a10
+col osuser format a20
+col machine for a13;
+col event for a28;
+SELECT   To_Char(S.LOGON_TIME,'DD-Mon-YYYY HH24:MI:SS') logon_time, S.username, S.sid, S.serial#, S.sql_id, S.osuser, S.machine, S.last_call_et, S.event, S.status, SUM (T.blocks) * TBS.block_size / 1024 / 1024 mb_used  
+FROM     v$sort_usage T, v$session S, dba_tablespaces TBS, v$process P
+WHERE    T.session_addr = S.saddr
+AND      S.paddr = P.addr
+AND      T.tablespace = TBS.tablespace_name
+GROUP BY S.LOGON_TIME, S.username, S.sid, S.serial#, S.sql_id, S.osuser, S.machine, S.last_call_et, S.event, S.status, TBS.block_size 
+ORDER BY mb_used;
+
+
+==================================================
+
+select sql_id,sample_time Time,sum(TEMP_SPACE_ALLOCATED)/(1024*1024*1024) gig
+from DBA_HIST_ACTIVE_SESS_HISTORY
+where
+to_char (sample_time,'DD-MON-YY HH24:MI') between '06-Apr-25 06:00' and '07-Apr-25 10:00'
+--TEMP_SPACE_ALLOCATED > (2*1024*1024*1024)
+group by sql_id,sample_time
+having sum(TEMP_SPACE_ALLOCATED)/(1024*1024*1024)>10
+order by 2,3 desc;
+
+========================================================
+
+select a.tablespace_name tablespace,
+d.TEMP_TOTAL_MB,
+sum (a.used_blocks * d.block_size) / 1024 / 1024 TEMP_USED_MB,
+d.TEMP_TOTAL_MB - sum (a.used_blocks * d.block_size) / 1024 / 1024 TEMP_FREE_MB
+from v$sort_segment a,
+(
+select b.name, c.block_size, sum (c.bytes) / 1024 / 1024 TEMP_TOTAL_MB
+from v$tablespace b, v$tempfile c
+where b.ts#= c.ts#
+group by b.name, c.block_size
+) d
+where a.tablespace_name = d.name
+group by a.tablespace_name, d.TEMP_TOTAL_MB;
+
+======================
+to check the sqlid query
+
+SELECT * FROM TABLE(DBMS_XPLAN.DISPLAY_CURSOR('2p1nmzf9p81rc'));
+
+=======================================
+to add tablespace size on bigfile tablespace
+
+alter database tempfile '+DATA_DG1/oradata/DB48HSIQ/temp01.dbf' autoextend on maxsize 250G;
+
+alter database tempfile '+DATA_DG1/TSUVLKF4/TEMPFILE/temp.264.1182503881' autoextend on maxsize 200G;
+
+to add asm disk tablespace
+
+alter tablespace TEMP add TEMPFILE '+DATA_DG1' size 1g autoextend on maxsize 150g;

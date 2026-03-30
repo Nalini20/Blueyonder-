@@ -1,0 +1,91 @@
+
+
+cat file name|grep ORA-
+
+tsbc321426001
+
+copy those error
+and take the schema objects in remove ""
+cd /backup_fb/dbexp/dbname
+
+check par file and copy
+
+vi exdp_casename_dbname_date.par
+
+tables=paste the failed objects(scpomgr.objectname,...)
+directory=...
+falshback....
+parallel=enterprise/cpu
+logfile= exdp_casename_dbname_date.log
+userid=..
+
+exit
+
+nohub exdp exdp_casename_dbname_date.par &
+
+save it
+check the directory path
+check the parallel
+lscpu
+lsconf|grep process
+
+vi expdp_SOFPRDDB_BATCHMGR_08sep23.par
+
+userid='/ as sysdba'
+tables=BATCHMGR.hist_bkp_09072023_new
+directory=exp
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+FILESIZE=100G
+LOGFILE=expdp_SOFPRDDB_BATCHMGR_08sep23.log
+DUMPFILE=expdp_SOFPRDDB_BATCHMGR_08sep23_%U.dmp
+PARALLEL=10
+
+nohup expdp parfile=expdp_SOFPRDDB_BATCHMGR_08sep23.par &
+
+
+no directory:
+create or replace directory DATA_PUMP_DIR as '/backup_fb/dbexp/SOFPRDDB';
+
+
+mkdir 08sep23
+cd 08sep23
+connect to sql
+create directory exp as '/backup_fb/dbexp/SOFPRDDB/08sep23';
+
+once it done
+zip all the dumps:
+
+nohup gzip expdp_SOFPRDDB_BATCHMGR_08sep23_01.dmp
+
+connect:
+ source:
+ftp scweb03.jdadelivers.com
+
+Name (scweb03.jdadelivers.com:oracle): jdadelivers\oraftp
+
+Password: 
+password-> P@ssc0de1
+ftp> bin
+
+ftp> prompt
+
+ftp> mput expdp_02095733_PACDEVDB_14JUL_0*
+
+
+Target:
+
+login as oracle
+go to the path /backup_fb/dbexp/SOFTS2DB
+then connect to ftp
+
+ftp scweb03.jdadelivers.com
+
+Name (scweb03.jdadelivers.com:oracle): jdadelivers\oraftp
+
+Password: 
+password-> P@ssc0de1
+ftp> bin
+
+ftp> prompt
+
+ftp> mget expdp_02095733_PACDEVDB_14JUL_0*

@@ -1,0 +1,129 @@
+
+ desc v$encryption_wallet;
+ SQL> select WRL_PARAMETER from v$encryption_wallet;
+
+WRL_PARAMETER
+--------------------------------------------------------------------------------
+/u01/app/oracle/product/19.3.0/db_1/network/wallet/pstore/
+
+check all the validation dates
+
+ orapki cert display -cert prbf201503001.jdadelivers.com-2024-std-sha2-DAS.crt
+ 
+ Also enable the zabbix script for the server
+ ##Once a Day DAS Certificate Expiry Check#############
+##----------------------------------------------------
+01 11 *  * * /u01/dbtop/general/scripts/DASCrtexpiry.sh
+
+ /u01/dbtop/general/scripts
+ 
+ DASCrtexpiry.sh
+ 
+ /u01/dbtop/general/scripts > cat DASCrtexpiry.sh
+set +x
+#!/bin/ksh
+###################################################################################################################################
+#Name               : DASCrtexpiry.sh
+#Version            : 1.0
+#Date               : 19-AUG-2024
+#
+#Description        : DAS Certificate Expiry Days Calculation
+#Author             : Ritesh Bose
+#
+#Modification History   :
+# Date               Version        Modifier             Description
+# 19-AUG-2024        1.0                                 Base Version
+#
+#
+###################################################################################################################################
+db=`ps -ef|egrep -vi 'grep|+ASM|+APX1|-MGMTDB'|grep pmon|awk '{print $8}'|cut -d '_' -f3|tail -1`
+OSID=`cat /etc/oratab|grep $db|awk -F: '{print $1}'`
+OHOME=`cat /etc/oratab|grep $db|awk -F: '{print $2}'`
+export ORACLE_SID=$OSID
+export ORACLE_HOME=$OHOME
+export PATH=$ORACLE_HOME/bin:$PATH
+cfile=/tmp/${HOSTNAME}_USER.crt
+touch /tmp/dasexp.txt
+chmod 777 /tmp/dasexp.txt
+
+wpath=`$ORACLE_HOME/bin/sqlplus -s "SESSION_MON/session_mon00@(DESCRIPTION=(ADDRESS=(PROTOCOL=TCP)(HOST=${HOSTNAME})(PORT=1521))(CONNECT_DATA=(SERVER=dedicated)(SID=$OSID)))"<<eof
+
+set heading off
+SELECT wrl_parameter FROM v\\$encryption_wallet;
+exit;
+eof
+`
+
+
+Wpath=`echo $wpath|sed 's/.$//'`
+
+
+DNi=`$OHOME/bin/orapki wallet display -wallet "$Wpath" |head -7|tail -1`
+
+
+DN=`echo $DNi|cut -d ' ' -f2-`
+
+
+$OHOME/bin/orapki wallet export -wallet "$Wpath" -dn "$DN" -cert $cfile >/dev/null 2>&1
+
+
+VDATE=`$OHOME/bin/orapki cert display -cert $cfile | grep  "Valid Until:" | cut -d ':' -f2-`
+
+EDAYS=$(($(($(date -d "$VDATE" "+%s") - $(date "+%s")))/86400))
+
+echo $EDAYS>/tmp/dasexp.txt
+
+
++++++++++++++++++++++++++++
+
+Certificate Renewal
+
++++++++++++++++++++++++++++
+
+---CSR Generation
+
+orapki wallet export -wallet "/u01/app/wallet" -dn 'CN=prbd521503001.jdadelivers.com,OU=CLOUD, O=Blue Yonder Inc, L=Scottsdale, ST=Arizona, C=US' -request "prbd521503001.jdadelivers.com-2024.csr" -pwd Wallet01
+
+ 
+
+--- Add new trusted certificates
+
+ 
+
+orapki wallet add -wallet "/u01/app/wallet/" -cert prbd521503001.jdadelivers.com-2024-std-sha2-DAS-Root.crt -trusted_cert -pwd ****
+
+ 
+
+orapki wallet add -wallet "/u01/app/wallet/" -cert prbd521503001.jdadelivers.com-2024-std-sha2-DAS-chain1.crt  -trusted_cert -pwd ****
+
+ 
+
+orapki wallet add -wallet "/u01/app/wallet/" -cert prbd521503001.jdadelivers.com-2024-std-sha2-DAS-Chain2.crt  -trusted_cert -pwd ****
+
+ 
+
+--- Remove old user certificates (How to Remove All Trusted and User Certificates from Wallet (Doc ID 2780286.1))
+
+ 
+
+orapki wallet remove -user_cert -dn 'CN=prbd521503001.jdadelivers.com,O=Blue Yonder Inc,L=Scottsdale,ST=Arizona,C=US' -wallet /u01/app/wallet -pwd ****
+
+ 
+
+--- Add new user certificate
+
+orapki wallet add -wallet "/u01/app/wallet/" -user_cert -cert prbd521503001.jdadelivers.com-2024-std-sha2-DAS.crt -pwd ****
+
+ 
+
+-- Remove old trusted certificates (optional)
+
+ 
+
+orapki wallet remove -trusted_cert -dn 'CN=Entrust Certification Authority - L1K,OU=(c) 2012 Entrust\, Inc. - for authorized use only,OU=See www.entrust.net/legal-terms,O=Entrust\, Inc.,C=US' -wallet /u01/app/wallet -pwd ****
+
+orapki wallet remove -trusted_cert -dn 'CN=Entrust Root Certification Authority - G2,OU=(c) 2009 Entrust\, Inc. - for authorized use only,OU=See www.entrust.net/legal-terms,O=Entrust\, Inc.,C=US' -wallet /u01/app/wallet -pwd ****
+
+ 
+
+++++++++++++++++++++++++++

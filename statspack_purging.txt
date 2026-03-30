@@ -1,0 +1,2099 @@
+-- > cd /u02/oradata/VAINTTM
+kcvaintdvdb1v.jdadelivers.com : VAINTTM : oracle : /u02/oradata/VAINTTM >
+-- > ls -lrth
+total 30G
+-rw-r----- 1 oracle oinstall 5.1M Apr 11 17:29 users01.dbf
+-rw------- 1 oracle oinstall 5.1M Apr 11 17:29 commusr_01.dbf
+-rw------- 1 oracle oinstall 5.1M Apr 11 17:29 XDB.dbf
+-rw-r----- 1 oracle oinstall 5.1M Apr 11 17:29 EDI_INDEX_01.dbf
+-rw-r----- 1 oracle oinstall 5.1M Apr 11 17:29 EDI_DATA_01.dbf
+-rw-r----- 1 oracle oinstall  25M Apr 11 17:29 CEA_INDEX_01.dbf
+-rw-r----- 1 oracle oinstall  44M Apr 11 17:29 CEA_DATA_01.dbf
+-rw-r----- 1 oracle oinstall  30M Apr 11 17:29 AC_INDEX_01.dbf
+-rw-r----- 1 oracle oinstall  45M Apr 11 17:29 AC_DATA_01.dbf
+-rw-r----- 1 oracle oinstall 2.2G Apr 16 02:15 system01.dbf
+-rw------- 1 oracle oinstall  21G Apr 16 02:15 statspack_data_01.dbf
+-rw-r----- 1 oracle oinstall 7.5G Apr 16 05:28 sysaux01.dbf
+-rw-r----- 1 oracle oinstall  19M Apr 16 09:58 control01.ctl
+kcvaintdvdb1v.jdadelivers.com : VAINTTM : oracle : /u02/oradata/VAINTTM >
+-- > sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Wed Apr 16 09:59:07 2025
+Version 19.25.0.0.0
+
+Copyright (c) 1982, 2024, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production
+Version 19.25.0.0.0
+
+SQL> @$ORACLE_HOME/rdbms/admin/spdrop.sql
+
+Session altered.
+
+Dropping old versions (if any)
+
+Synonym dropped.
+
+
+Sequence dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Table dropped.
+
+
+Synonym dropped.
+
+
+Package dropped.
+
+
+NOTE:
+SPDTAB complete. Please check spdtab.lis for any errors.
+
+SQL>
+SQL>
+SQL> --
+SQL> --  Drop PERFSTAT user
+SQL>
+SQL> @@spdusr
+SQL> Rem
+SQL> Rem $Header: rdbms/admin/spdusr.sql /main/16 2017/05/28 22:46:10 stanaya Exp $
+SQL> Rem
+SQL> Rem spdusr.sql
+SQL> Rem
+SQL> Rem Copyright (c) 1999, 2017, Oracle and/or its affiliates.
+SQL> Rem All rights reserved.
+SQL> Rem
+SQL> Rem    NAME
+SQL> Rem         spdusr.sql
+SQL> Rem
+SQL> Rem    DESCRIPTION
+SQL> Rem         SQL*Plus command file to DROP user which contains the
+SQL> Rem         STATSPACK database objects.
+SQL> Rem
+SQL> Rem    NOTES
+SQL> Rem         Must be run when connected to SYS (or internal)
+SQL> Rem
+SQL> Rem    BEGIN SQL_FILE_METADATA
+SQL> Rem    SQL_SOURCE_FILE: rdbms/admin/spdusr.sql
+SQL> Rem    SQL_SHIPPED_FILE: rdbms/admin/spdusr.sql
+SQL> Rem    SQL_PHASE: UTILITY
+SQL> Rem    SQL_STARTUP_MODE: NORMAL
+SQL> Rem    SQL_IGNORABLE_ERRORS: NONE
+SQL> Rem    END SQL_FILE_METADATA
+SQL> Rem
+SQL> Rem    MODIFIED   (MM/DD/YY)
+SQL> Rem    shsong      02/02/09 - remove drop STATS$X_$KCFIO etc
+SQL> Rem    shsong      07/03/08 - drop view STATS$X_$KCBFWAIT etc
+SQL> Rem    cdgreen     08/22/05 - 4562627
+SQL> Rem    cdgreen     05/24/05 - 4246955
+SQL> Rem    cdialeri    11/07/03 - 10g - streams - rventkate
+SQL> Rem    cdialeri    04/23/01 - 9.0
+SQL> Rem    cdialeri    09/12/00 - sp_1404195
+SQL> Rem    cdialeri    04/07/00 - 1261813
+SQL> Rem    cdialeri    02/16/00 - 1191805
+SQL> Rem    cdialeri    11/04/99 - 1059172
+SQL> Rem    cdialeri    08/13/99 - Created
+SQL> Rem
+SQL>
+SQL> set echo off;
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+View dropped.
+
+
+Synonym dropped.
+
+
+User dropped.
+
+
+NOTE:
+SPDUSR complete. Please check spdusr.lis for any errors.
+
+SQL>
+SQL>
+SQL> -- Bug#25233027: xxx Set this parameter to FALSE for creating common objects in consolidated database
+SQL> alter session set "_oracle_script" = FALSE;
+
+Session altered.
+
+SQL>
+SQL>
+SQL> alter database datafile '/u02/oradata/VAINTTM/statspack_data_01.dbf' resize 1G;
+
+Database altered.
+
+SQL> alter database datafile '/u03/oradata/VAINTTM/statspack_data_02.dbf' resize 1G;
+
+Database altered.
+
+ FILE_ID FILE_NAME                                          BYTES/1024/1024/1024 MAXBYTES/1024/1024/1024 AUT
+---------- -------------------------------------------------- -------------------- ----------------------- ---
+         6 /u02/oradata/VAINTTM/statspack_data_01.dbf                            1                       0 NO
+        28 /u03/oradata/VAINTTM/statspack_data_02.dbf                            1                       5 YES
+
+
+SQL> exit
+Disconnected from Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production
+Version 19.25.0.0.0
+kcvaintdvdb1v.jdadelivers.com : VAINTTM : oracle : /u02/oradata/VAINTTM >
+-- > df -h
+Filesystem                   Size  Used Avail Use% Mounted on
+devtmpfs                      24G     0   24G   0% /dev
+tmpfs                         24G     0   24G   0% /dev/shm
+tmpfs                         24G  372M   24G   2% /run
+tmpfs                         24G     0   24G   0% /sys/fs/cgroup
+/dev/mapper/rootvg-root       20G  6.5G   14G  33% /
+/dev/sdj1                   1014M  291M  724M  29% /boot
+/dev/mapper/rootvg-var        40G  8.0G   33G  20% /var
+/dev/mapper/rootvg-tmp        10G   33M   10G   1% /tmp
+/dev/mapper/rootvg-home       10G  1.4G  8.7G  14% /home
+/dev/mapper/data-data        100G   33M  100G   1% /data
+/dev/mapper/u01-u01          100G   26G   75G  26% /u01
+/dev/mapper/redo1-redo1       50G   41G   10G  81% /redo1
+/dev/mapper/u03-u03           50G  6.9G   44G  14% /u03
+/dev/mapper/u02-u02           50G   30G   21G  60% /u02
+/dev/mapper/backups-backups  100G  679M  100G   1% /backups
+/dev/mapper/utemp-utemp      500G  342M  500G   1% /utemp
+/dev/mapper/utlt-utlt         30G   22G  8.3G  73% /utlt
+/dev/mapper/redo2-redo2       50G   41G   10G  81% /redo2
+tmpfs                        4.8G     0  4.8G   0% /run/user/1702
+tmpfs                        4.8G     0  4.8G   0% /run/user/1701
+tmpfs                        4.8G     0  4.8G   0% /run/user/1178857939
+kcvaintdvdb1v.jdadelivers.com : VAINTTM : oracle : /u02/oradata/VAINTTM >
+-- > sqlplus / as sysdba
+
+SQL*Plus: Release 19.0.0.0.0 - Production on Wed Apr 16 10:06:41 2025
+Version 19.25.0.0.0
+
+Copyright (c) 1982, 2024, Oracle.  All rights reserved.
+
+
+Connected to:
+Oracle Database 19c Standard Edition 2 Release 19.0.0.0.0 - Production
+Version 19.25.0.0.0
+
+SQL> @?/rdbms/admin/spcreate.sql
+
+Session altered.
+
+
+Choose the PERFSTAT user's password
+-----------------------------------
+Not specifying a password will result in the installation FAILING
+
+Enter value for perfstat_password: perfstat
+perfstat
+
+
+Choose the Default tablespace for the PERFSTAT user
+---------------------------------------------------
+Below is the list of online tablespaces in this database which can
+store user data.  Specifying the SYSTEM tablespace for the user's
+default tablespace will result in the installation FAILING, as
+using SYSTEM for performance data is not supported.
+
+Choose the PERFSTAT users's default tablespace.  This is the tablespace
+in which the STATSPACK tables and indexes will be created.
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+AC_DATA                        PERMANENT
+
+
+AC_INDEX                       PERMANENT
+
+
+API_ABPP_DATA                  PERMANENT
+
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+ATTACH_DATA                    PERMANENT
+
+
+ATTACH_INDEX                   PERMANENT
+
+
+CEA_DATA                       PERMANENT
+
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+CEA_INDEX                      PERMANENT
+
+
+COMMUSR                        PERMANENT
+
+
+EDI_DATA                       PERMANENT
+
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+EDI_INDEX                      PERMANENT
+
+
+FAUCT_DATA                     PERMANENT
+
+
+FAUCT_INDEX                    PERMANENT
+
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+I2TM_DATA                      PERMANENT
+
+
+I2TM_INDEX                     PERMANENT
+
+
+MOB_DATA                       PERMANENT
+
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+MOB_INDEX                      PERMANENT
+
+
+STATSPACK_DATA                 PERMANENT
+
+
+SYSAUX                         PERMANENT
+*
+
+
+TABLESPACE_NAME                CONTENTS
+------------------------------ ---------------------
+STATSPACK DEFAULT TABLESPACE
+----------------------------
+USERS                          PERMANENT
+
+
+XDB                            PERMANENT
+
+
+
+Pressing <return> will result in STATSPACK's recommended default
+tablespace (identified by *) being used.
+
+Enter value for default_tablespace: STATSPACK_DATA
+
+Using tablespace STATSPACK_DATA as PERFSTAT default tablespace.
+
+
+Choose the Temporary tablespace for the PERFSTAT user
+-----------------------------------------------------
+Below is the list of online tablespaces in this database which can
+store temporary data (e.g. for sort workareas).  Specifying the SYSTEM
+tablespace for the user's temporary tablespace will result in the
+installation FAILING, as using SYSTEM for workareas is not supported.
+
+Choose the PERFSTAT user's Temporary tablespace.
+
+TABLESPACE_NAME                CONTENTS              DB DEFAULT TEMP TABLESPACE
+------------------------------ --------------------- --------------------------
+TEMP                           TEMPORARY             *
+
+Pressing <return> will result in the database's default Temporary
+tablespace (identified by *) being used.
+
+Enter value for temporary_tablespace: TEMP
+
+Using tablespace TEMP as PERFSTAT temporary tablespace.
+
+
+... Creating PERFSTAT user
+
+
+... Installing required packages
+
+
+... Creating views
+
+
+... Granting privileges
+
+NOTE:
+SPCUSR complete. Please check spcusr.lis for any errors.
+
+SQL>
+SQL> -- Next two scripts run as perfstat user
+SQL> ALTER SESSION SET CURRENT_SCHEMA = PERFSTAT;
+
+Session altered.
+
+SQL>
+SQL> -- Create statspack tables
+SQL> @@spctab
+SQL> Rem
+SQL> Rem $Header: rdbms/admin/spctab.sql /main/56 2017/05/28 22:46:10 stanaya Exp $
+SQL> Rem
+SQL> Rem spctab.sql
+SQL> Rem
+SQL> Rem Copyright (c) 1999, 2017, Oracle and/or its affiliates.
+SQL> Rem All rights reserved.
+SQL> Rem
+SQL> Rem    NAME
+SQL> Rem         spctab.sql
+SQL> Rem
+SQL> Rem    DESCRIPTION
+SQL> Rem         SQL*PLUS command file to create tables to hold
+SQL> Rem         start and end "snapshot" statistical information
+SQL> Rem
+SQL> Rem    NOTES
+SQL> Rem         Should be run as STATSPACK user, PERFSTAT
+SQL> Rem
+SQL> Rem    BEGIN SQL_FILE_METADATA
+SQL> Rem    SQL_SOURCE_FILE: rdbms/admin/spctab.sql
+SQL> Rem    SQL_SHIPPED_FILE: rdbms/admin/spctab.sql
+SQL> Rem    SQL_PHASE: UTILITY
+SQL> Rem    SQL_STARTUP_MODE: NORMAL
+SQL> Rem    SQL_IGNORABLE_ERRORS: NONE
+SQL> Rem    END SQL_FILE_METADATA
+SQL> Rem
+SQL> Rem    MODIFIED   (MM/DD/YY)
+SQL> Rem    pjotawar    09/16/16 - Bug 23481673 Support Integrated Replicat
+SQL> Rem    zhefan      11/06/14 - Bug #19933671
+SQL> Rem    pmurthy     02/20/14 - To Fix Bug - 18284201 and 18273117
+SQL> Rem    kchou       10/30/13 - Bug# 17504669: Add New Column
+SQL> Rem                             remaster_type to STATS$DYNAMIC_REMASTER_STATS
+SQL> Rem    shsong      06/29/11 - shsong 06/28/11 - Bug 12702106: display
+SQL> Rem                           v$IOSTAT_FUNCTION_DETAIL
+SQL> Rem    traney      04/06/11 - 35209: long identifiers dictionary upgrade
+SQL> Rem    kchou       01/10/11 - Forward Merge of Bug Fix 9800868 to 12.1 Mainline
+SQL> Rem    kchou       08/11/10 - Bug#9800868 - Add Missing Idle Events for
+SQL> Rem                           11.2.0.2for Statspack & Standby Statspack
+SQL> Rem    kchou       08/11/10 - Bug#9800868 - Add missing idle events to 11.2.0.2
+SQL> Rem    kchou       01/10/11 - XbranchMerge kchou_bug-9800868 from
+SQL> Rem                           st_rdbms_11.2.0
+SQL> Rem    cgervasi    05/13/09 - add idle event: cell worker idle
+SQL> Rem    cgervasi    04/02/09 - bug8395154: missing idle events
+SQL> Rem    rhlee       02/22/08 -
+> Rem    cdgreen     03/14/07 - 11 F2
+SQL> Rem    shsong      06/14/07 - Add idle events
+SQL> Rem    cdgreen     02/28/07 - 5908354
+SQL> Rem    cdgreen     04/26/06 - 11 F1
+SQL> Rem    cdgreen     06/26/06 - Increase column length
+SQL> Rem    cdgreen     05/10/06 - 5215982
+SQL> Rem    cdgreen     05/24/05 - 4246955
+SQL> Rem    cdgreen     04/18/05 - 4228432
+SQL> Rem    cdgreen     03/08/05 - 10gR2 misc
+SQL> Rem    vbarrier    02/18/05 - 4081984
+SQL> Rem    cdgreen     10/29/04 - 10gR2_sqlstats
+SQL> Rem    cdgreen     07/16/04 - 10gR2
+SQL> Rem    cdialeri    03/25/04 - 3516921
+SQL> Rem    vbarrier    02/12/04 - 3412853
+SQL> Rem    cdialeri    12/04/03 - 3290482
+SQL> Rem    cdialeri    11/05/03 - 3202706
+SQL> Rem    cdialeri    10/14/03 - 10g - streams - rvenkate
+SQL> Rem    cdialeri    08/05/03 - 10g F3
+SQL> Rem    cdialeri    02/27/03 - 10g F2: baseline, purge
+SQL> Rem    vbarrier    02/25/03 - 10g RAC
+SQL> Rem    cdialeri    11/15/02 - 10g F1
+SQL> Rem    cdialeri    09/27/02 - sleep4
+SQL> Rem    vbarrier    03/20/02 - 2143634
+SQL> Rem    vbarrier    03/05/02 - Segment Statistics
+SQL> Rem    cdialeri    02/07/02 - 2218573
+SQL> Rem    cdialeri    01/30/02 - 2184717
+SQL> Rem    cdialeri    01/11/02 - 9.2 - features 2
+SQL> Rem    cdialeri    11/30/01 - 9.2 - features 1
+SQL> Rem    cdialeri    04/22/01 - Undostat changes
+SQL> Rem    cdialeri    03/02/01 - 9.0
+SQL> Rem    cdialeri    09/12/00 - sp_1404195
+SQL> Rem    cdialeri    04/07/00 - 1261813
+SQL> Rem    cdialeri    03/20/00 - Support for purge
+SQL> Rem    cdialeri    02/16/00 - 1191805
+SQL> Rem    cdialeri    01/26/00 - 1169401
+SQL> Rem    cdialeri    11/01/99 - Enhance, 1059172
+SQL> Rem    cmlim       07/17/97 - Added STATS$SQLAREA to store top sql stmts
+SQL> Rem    gwood       10/16/95 - Version to run as sys without using many views
+SQL> Rem    cellis.uk   11/15/89 - Created
+SQL> Rem
+SQL>
+SQL> set showmode off echo off;
+
+If this script is automatically called from spcreate (which is
+the supported method), all STATSPACK segments will be created in
+the PERFSTAT user's default tablespace.
+
+Using STATSPACK_DATA tablespace to store Statspack objects
+
+... Creating STATS$SNAPSHOT_ID Sequence
+
+Sequence created.
+
+
+Synonym created.
+
+... Creating STATS$... tables
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Index created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+Synonym created.
+
+
+View created.
+
+
+Synonym created.
+
+
+Table created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+1 row created.
+
+
+Commit complete.
+
+
+Synonym created.
+
+
+Synonym created.
+
+
+NOTE:
+SPCTAB complete. Please check spctab.lis for any errors.
+
+SQL>
+SQL> -- Create the statistics Package
+SQL> @@spcpkg
+SQL> Rem
+SQL> Rem $Header: rdbms/admin/spcpkg.sql /main/56 2017/05/28 22:46:10 stanaya Exp $
+SQL> Rem
+SQL> Rem spcpkg.sql
+SQL> Rem
+SQL> Rem Copyright (c) 1999, 2017, Oracle and/or its affiliates.
+SQL> Rem All rights reserved.
+SQL> Rem
+SQL> Rem    NAME
+SQL> Rem         spcpkg.sql
+SQL> Rem
+SQL> Rem    DESCRIPTION
+SQL> Rem         SQL*PLUS command file to create statistics package
+SQL> Rem
+SQL> Rem    NOTES
+SQL> Rem         Must be run as the STATSPACK owner, PERFSTAT
+SQL> Rem
+SQL> Rem    BEGIN SQL_FILE_METADATA
+SQL> Rem    SQL_SOURCE_FILE: rdbms/admin/spcpkg.sql
+SQL> Rem    SQL_SHIPPED_FILE: rdbms/admin/spcpkg.sql
+SQL> Rem    SQL_PHASE: UTILITY
+SQL> Rem    SQL_STARTUP_MODE: NORMAL
+SQL> Rem    SQL_IGNORABLE_ERRORS: NONE
+SQL> Rem    END SQL_FILE_METADATA
+SQL> Rem
+SQL> Rem    MODIFIED   (MM/DD/YY)
+SQL> Rem    kchou       11/04/13 - Bug# 17504669:Add New Column remaster_type to
+SQL> Rem                             STATS$DYNAMIC_REMASTER_STATS
+SQL> Rem    shsong      06/29/11 - shsong 06/28/11 - Bug 12702106: display
+SQL> Rem                           v$IOSTAT_FUNCTION_DETAIL
+SQL> Rem    arogers     01/23/08 - 6523482 - change VM_IN/OUT_BYTES id numbers
+SQL> Rem    cdgreen     03/14/07 - 11 F2
+SQL> Rem    shsong      06/14/07 - Fix BUFFER_GETS
+SQL> Rem    cdgreen     04/05/07 - 5691086
+SQL> Rem    cdgreen     03/02/07 - use _FG for v$system_event
+SQL> Rem    cdgreen     03/02/07 - 5913378
+SQL> Rem    cdgreen     05/16/06 - 11 F1
+SQL> Rem    cdgreen     05/10/06 - 5215982
+SQL> Rem    cdgreen     05/24/05 - 4246955
+SQL> Rem    cdgreen     04/18/05 - 4228432
+SQL> Rem    cdgreen     02/28/05 - 10gR2 misc
+SQL> Rem    vbarrier    02/18/05 - 4081984
+SQL> Rem    cdgreen     01/25/05 - 4143812
+SQL> Rem    cdgreen     10/29/04 - 10gR2_sqlstats
+SQL> Rem    cdgreen     10/25/04 - 3970898
+SQL> Rem    cdgreen     07/16/04 - 10g R2
+SQL> Rem    vbarrier    03/18/04 - 3517841
+SQL> Rem    vbarrier    02/12/04 - 3412853
+SQL> Rem    cdialeri    12/04/03 - 3290482
+SQL> Rem    cdialeri    11/05/03 - 3202706
+SQL> Rem    cdialeri    10/14/03 - 10g - streams - rvenkate
+SQL> Rem    cdialeri    08/05/03 - 10g F3
+SQL> Rem    cdialeri    07/31/03 - 2804307
+SQL> Rem    vbarrier    02/25/03 - 10g RAC
+SQL> Rem    cdialeri    01/28/03 - 10g F2: baseline, purge
+SQL> Rem    cdialeri    11/15/02 - 10g F1
+SQL> Rem    cdialeri    10/29/02 - 2648471
+SQL> Rem    cdialeri    09/11/02 - 1995145
+SQL> Rem    vbarrier    04/18/02 - 2271895
+SQL> Rem    vbarrier    03/20/02 - 2184504
+SQL> Rem    spommere    03/19/02 - 2274095
+SQL> Rem    vbarrier    03/05/02 - Segment Statistics
+SQL> Rem    spommere    02/14/02 - cleanup RAC stats that are no longer needed
+SQL> Rem    spommere    02/08/02 - 2212357
+SQL> Rem    cdialeri    02/07/02 - 2218573
+SQL> Rem    cdialeri    01/30/02 - 2184717
+SQL> Rem    cdialeri    01/09/02 - 9.2 - features 2
+SQL> Rem    cdialeri    11/30/01 - 9.2 - features 1
+SQL> Rem    hbergh      08/23/01 - 1940915: use substrb on sql_text
+SQL> Rem    cdialeri    04/26/01 - 9.0
+SQL> Rem    cdialeri    09/12/00 - sp_1404195
+SQL> Rem    cdialeri    04/07/00 - 1261813
+SQL> Rem    cdialeri    03/28/00 - sp_purge
+SQL> Rem    cdialeri    02/16/00 - 1191805
+SQL> Rem    cdialeri    11/01/99 - Enhance, 1059172
+SQL> Rem    cgervasi    06/16/98 - Remove references to wrqs
+SQL> Rem    cmlim       07/30/97 - Modified system events
+SQL> Rem    gwood.uk    02/30/94 - Modified
+SQL> Rem    densor.uk   03/31/93 - Modified
+SQL> Rem    cellis.uk   11/15/89 - Created
+SQL> Rem
+SQL>
+SQL> set echo off;
+Creating Package STATSPACK...
+
+Package created.
+
+No errors.
+Creating Package Body STATSPACK...
+
+Package body created.
+
+No errors.
+
+NOTE:
+SPCPKG complete. Please check spcpkg.lis for any errors.
+
+SQL>
+SQL> -- Bug#25233027: xxx Set this parameter to FALSE for creating common objects in consolidated database
+SQL> alter session set "_oracle_script" = FALSE;
+
+Session altered.
+
+SQL>
+SQL>
+
+
+=================
+select * from dba_role_privs where grantee in ('PERFSTAT');
+ 
+GRANTEE              GRANTED_ROLE         ADM DEL DEF COM
+-------------------- -------------------- --- --- --- ---
+PERFSTAT             SELECT_CATALOG_ROLE  NO  NO  YES NO
+ 
+ 
+SQL> grant CREATE JOB to PERFSTAT;
+ 
+Grant succeeded.
+ 
+ 
+SQL> SELECT GRANTEE, PRIVILEGE FROM DBA_SYS_PRIVS  WHERE GRANTEE = 'PERFSTAT';
+ 
+GRANTEE              PRIVILEGE
+-------------------- ----------------------------------------
+PERFSTAT             CREATE JOB
+PERFSTAT             CREATE TABLE
+PERFSTAT             ALTER SESSION
+PERFSTAT             CREATE VIEW
+PERFSTAT             CREATE PUBLIC SYNONYM
+PERFSTAT             CREATE SESSION
+PERFSTAT             CREATE PROCEDURE
+PERFSTAT             CREATE SEQUENCE
+PERFSTAT             DROP PUBLIC SYNONYM
+ 
+9 rows selected.
+ 
+@?/rdbms/admin/spauto.sql
+ 
+SQL> grant CREATE JOB to PERFSTAT;
+ 
+Grant succeeded.
+ 
+SQL> conn perfstat/perfstat
+Connected.
+SQL> @spauto.sql
+SP2-0310: unable to open file "spauto.sql"
+SQL> @?/rdbms/admin/spauto.sql
+ 
+PL/SQL procedure successfully completed.
+ 
+ 
+Job number for automated statistics collection for this instance
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+Note that this job number is needed when modifying or removing
+the job:
+ 
+     JOBNO
+----------
+         5
+ 
+ 
+Job queue process
+~~~~~~~~~~~~~~~~~
+Below is the current setting of the job_queue_processes init.ora
+parameter - the value for this parameter must be greater
+than 0 to use automatic statistics gathering:
+ 
+NAME                                 TYPE        VALUE
+------------------------------------ ----------- ------------------------------
+job_queue_processes                  integer     1000
+ 
+ 
+Next scheduled run
+~~~~~~~~~~~~~~~~~~
+The next scheduled run for this job is:
+ 
+       JOB NEXT_DATE NEXT_SEC
+---------- --------- --------------------------------
+         5 17-APR-25 04:00:00
+		 
+======================================================
+GRANTEE  PRIVILEGE
+-------- ----------------------------------------
+PERFSTAT DROP PUBLIC SYNONYM
+PERFSTAT CREATE TABLE
+PERFSTAT CREATE JOB
+PERFSTAT ALTER SESSION
+PERFSTAT CREATE VIEW
+PERFSTAT CREATE PUBLIC SYNONYM
+PERFSTAT CREATE PROCEDURE
+PERFSTAT CREATE SESSION
+PERFSTAT CREATE SEQUENCE

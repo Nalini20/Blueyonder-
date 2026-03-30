@@ -1,0 +1,161 @@
+Implementation Steps:
+high level steps
+==================
+1)Take export full backup
+2)Cleanup AAM schemas
+3)Resize tablespace AAMDATA,AAMINDEX .
+4)import schemas AAM from dump files which was taken in step1.
+5)gather stats.
+
+
+pre steps :
+==============
+1)disable monitor and ask app team to bring down the application.
+
+2)loging to db server: kcbbgprdaldb1v.jdadelivers.com : BBGALPRD
+
+3) Take export full backup
+
+Take object count:
+
+set linesize 500 pagesize 500
+set lines 1000 pages 1000
+col owner for a40
+Select owner, object_type, count(decode(STATUS,'INVALID',NULL,1)) valid, count(decode(STATUS,'INVALID',1,null)) Invalid
+from dba_objects
+where owner in ('SCPOMGR')
+group by owner,object_type
+order by owner,object_type;
+
+
+userid='/ as sysdba'
+FULL=Y
+directory=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+LOGFILE=expdp_FULL_CHG0094281_exp.log
+DUMPFILE=expdp_FULL_CHG0094281_exp_%U.dmp
+
+running status:==============
+
+col opname for a30
+        set linesize 800
+    SELECT SID, SERIAL#,OPNAME, CONTEXT, SOFAR, TOTALWORK,ROUND(SOFAR/TOTALWORK*100,2) "%_COMPLETE" FROM gV$SESSION_LONGOPS WHERE OPNAME NOT LIKE '%aggregate%' AND TOTALWORK != 0 AND SOFAR <> TOTALWORK;
+
+
+If backup was running ==================
+
+give more logfilename & copy 
+more expdp_INC5999488.log
+
+Starting "SYS"."SYS_EXPORT_FULL_01":  /******** AS SYSDBA parfile=expdp_TSM2BAL5_INC5999488.par
+
+expdp attach="SYS"."SYS_EXPORT_FULL_01"
+
+Username: / as sysdba
+
+Export> kill_job
+Are you sure you wish to stop this job ([yes]/no): yes
+
+
+3)Cleanup schemas:
+
+exec sys.dbutils.drop_schema(ps_schema=>'AAM');
+
+
+4) resize tablespace
+
+expample (resize all the datafile available in the tablepace related to above schemas).
+alter database datafile 'PATH' resize 100M;(In /u02,/u03,/u04 mount points)
+
+
+5) start re-import of schemas AAM
+
+userid='/ as sysdba'
+schemas=AAM
+directory=DATA_PUMP_DIR
+LOGFILE=impdp_Schemas_CHG0094281_exp.log
+DUMPFILE=expdp_FULL_CHG0094281_exp_%U.dmp
+
+
+6)verify object count:
+set linesize 500 pagesize 500
+set lines 1000 pages 1000
+col owner for a40
+Select owner, object_type, count(decode(STATUS,'INVALID',NULL,1)) valid, count(decode(STATUS,'INVALID',1,null)) Invalid
+from dba_objects
+where owner in ('AAM')
+group by owner,object_type
+order by owner,object_type;
+
+wasImplementation Steps:
+high level steps
+==================
+1)Take export full backup
+2)Cleanup AAM schemas
+3)Resize tablespace AAMDATA,AAMINDEX .
+4)import schemas AAM from dump files which was taken in step1.
+5)gather stats.
+
+
+pre steps :
+==============
+1)disable monitor and ask app team to bring down the application.
+
+2)loging to db server: kcbbgprdaldb1v.jdadelivers.com : BBGALPRD
+
+3) Take export full backup
+
+
+check the number of tablespace has owner spcomgr schema
+
+select distinct tablespace_name from dba_segments where owner in ('SCPOMGR');
+
+Take object count:
+
+set linesize 500 pagesize 500
+set lines 1000 pages 1000
+col owner for a40
+Select owner, object_type, count(decode(STATUS,'INVALID',NULL,1)) valid, count(decode(STATUS,'INVALID',1,null)) Invalid
+from dba_objects
+where owner in ('AAM')
+group by owner,object_type
+order by owner,object_type;
+
+
+userid='/ as sysdba'
+FULL=Y
+directory=DATA_PUMP_DIR
+FLASHBACK_TIME = "to_timestamp(to_char(sysdate, 'YYYY-MM-DD HH24:MI:SS'), 'YYYY-MM-DD HH24:MI:SS')"
+LOGFILE=expdp_FULL_CHG0094281_exp.log
+DUMPFILE=expdp_FULL_CHG0094281_exp_%U.dmp
+
+
+3)Cleanup schemas:
+
+exec sys.dbutils.drop_schema(ps_schema=>'AAM');
+
+
+4) resize tablespace
+
+expample (resize all the datafile available in the tablepace related to above schemas).
+alter database datafile 'PATH' resize 100M;(In u03 mount point)
+
+
+5) start re-import of schemas AAM
+
+userid='/ as sysdba'
+schemas=AAM
+directory=DATA_PUMP_DIR
+LOGFILE=impdp_Schemas_CHG0094281_exp.log
+DUMPFILE=expdp_FULL_CHG0094281_exp_%U.dmp
+
+
+6)verify object count:
+set linesize 500 pagesize 500
+set lines 1000 pages 1000
+col owner for a40
+Select owner, object_type, count(decode(STATUS,'INVALID',NULL,1)) valid, count(decode(STATUS,'INVALID',1,null)) Invalid
+from dba_objects
+where owner in ('AAM')
+group by owner,object_type
+order by owner,object_type;

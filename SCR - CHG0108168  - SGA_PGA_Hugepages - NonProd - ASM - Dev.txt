@@ -1,0 +1,254 @@
+
+------------------
+Brief Description:  
+
+CHG0108168	Non Prod|  Azure VM CPU and RAM Resizing for DB servers (SQL and ORACLE)
+
+ENV: DEV
+Server------------------------------------------------VM------------------------------------Current Sizing-----------------Proposed Sizing
+dvbd801503001.jdadelivers.com	DB Server 	Standard D4ads v5 (4 vcpus, 16 GiB memory)	Standard D8ds v5 (8 vcpus, 32 GiB memory)
+
+ ENV : TEST2
+Server------------------------------------------------VM------------------------------------Current Sizing-----------------Proposed Sizing
+tsbd801502011.jdadelivers.com	Application server 1	Standard D8ads v5 (8 vcpus, 32 GiB memory)	Standard D16ads v5 (16 vcpus, 64 GiB memory)
+tsbd801502012.jdadelivers.com	Application server 2	Standard D8ads v5 (8 vcpus, 32 GiB memory)	Standard D16ads v5 (16 vcpus, 64 GiB memory)
+tsbd801503011.jdadelivers.com	DB Server 	Standard D8s v3 (8 vcpus, 32 GiB memory)	Standard D8ds v5 (8 vcpus, 32 GiB memory)
+
+--
+
+ENV: DEV	- DV745WIV
+Server--------------------------------------VM------------------ Current Sizing----------------------------------Proposed Sizing
+dvbd801503001.jdadelivers.com               DB Server            Standard D4ads v5 (4 vcpus, 16 GiB memory)      Standard D8ds v5 (8 vcpus, 32 GiB memory)
+
+
+ENV : TEST2	- DVNUJY89 & TS8W1KK8
+Server--------------------------------------VM------------------ Current Sizing----------------------------------Proposed Sizing
+tsbd801503011.jdadelivers.com               DB Server            Standard D8s v3 (8 vcpus, 32 GiB memory)        Standard D8ds v5 (8 vcpus, 32 GiB memory)
+
+------------------
+
+
+Implementation Steps:
+
+#####################################################################################################################
+-- Current values and Proposed values
+
+@dvbd801503001.jdadelivers.com : DV745WIV
+NAME      OPEN_MODE            HOST_NAME                      VERSION           STARTUP_TIME        STATUS       LOG_MODE
+--------- -------------------- ------------------------------ ----------------- ------------------- ------------ ------------
+DV745WIV  READ WRITE           dvbd801503001.jdadelivers.com  19.0.0.0.0        14-10-2023 06:27:01 OPEN         NOARCHIVELOG
+
+
+HOST_NAME                           INSTANCE_N NAME                                   GB
+----------------------------------- ---------- ------------------------------ ----------
+dvbd801503001.jdadelivers.com       DV745WIV   sga_max_size                      6.84375
+dvbd801503001.jdadelivers.com       DV745WIV   sga_target                        6.84375
+dvbd801503001.jdadelivers.com       DV745WIV   pga_aggregate_target             1.953125
+
+
+-- Reset sga_max_size: 22.4G (70% of RAM), sga_target: 22.4G (70% of RAM), pga_aggregate_targe: 3.2G (10% of RAM)
+ALTER SYSTEM SET SGA_MAX_SIZE = 22938M SCOPE=SPFILE;		
+ALTER SYSTEM SET SGA_TARGET = 22938M SCOPE=SPFILE;	
+ALTER SYSTEM SET PGA_AGGREGATE_TARGET = 3277M SCOPE=SPFILE;
+#####################################################################################################################
+
+
+#####################################################################################################################
+Vadilate on the values: 
+################################
+
+alter session set nls_date_format = 'dd-mm-yyyy hh24:mi:ss';
+set lines 200
+set pages 500
+col HOST_NAME for a30
+SELECT NAME,OPEN_MODE,HOST_NAME,VERSION,STARTUP_TIME,STATUS,LOG_MODE FROM V$DATABASE,V$INSTANCE;
+
+
+set lines 200
+set pages 500
+col NAME for a30
+col HOST_NAME FOR A35
+COL INSTANCE_NAME FOR A10
+col VALUE for a15;
+select HOST_NAME,INSTANCE_NAME,NAME,VALUE/1024/1024/1024 GB from v$instance,v$parameter WHERE NAME in 
+('sga_max_size','sga_target','pga_aggregate_target');
+
+
+show parameter pga
+show parameter sga
+
+
+# lscpu
+# free -h
+## cat /etc/security/limits.conf | egrep "memlock"
+## cat /etc/sysctl.conf | egrep "hugepages|shmmax|shmall"
+# grep Huge /proc/meminfo
+# egrep  'vm|shm' /etc/sysctl.conf && grep meml /etc/security/limits.conf
+
+$ ps -ef|grep smon
+$ ps -ef|grep lsnr
+$ lsnrctl status 
+#####################################################################################################################
+
+
+#####################################################################################################################################
+1.	Disable monitors and Check with app team to bring down application services, then Bring down ORACLE services 
+#####################################################################################################################################
+Switch to root user
+# crsctl check has
+# crsctl stat res -t
+# crsctl stop has
+#####################################################################################################################################
+ 
+
+
+#####################################################################################################################################
+2.	Post VM changes, bring down ORACLE services and ask Unix team to set below temporary values & Reboot the Servers.
+#####################################################################################################################################
+ps -ef|grep smon
+ps -ef|grep lsnr
+
+If db services did not started by default, then follow the below to validate them once before performing further changes
+
+Switch to root user
+# crsctl start has
+# crsctl check has
+# crsctl stat res -t
+
+ps -ef|grep smon
+ps -ef|grep lsnr
+
+
+current   
+kernel.shmmax = 7482634865
+kernel.shmall = 1826815
+vm.nr_hugepages = 3506
+
+ 	
+And then stop the DB services and Inform Unix team to disable vm.nr_hugepages and set the below temporary values and reboot db server. Oracle services already down.
+--> disable vm.nr_hugepages
+--> shmmax = 26199300506
+--> shmall = 6396314
+
+
+----------------
+Calc Temp values
+Shm_max= New SGA + 1G (Buffer) + 1G (ASM) of Both the Databases on the server
+Shm_small=shmmax/4096
+
+shmmax=22.4G+1+1 =>24.4 * 1024 * 1024 * 1024 => 26,199,300,505.6
+shmall=26,199,300,505.6/4096 => 6,396,313.6
+or
+shmmax=22938M+1024M+1024M =>24,986 * 1024 * 1024 => 26,199,719,936
+shmall=26,199,719,936/4096 => 6,396,416
+
+----------------
+#####################################################################################################################################
+
+
+############################################################################################################################################  
+3.	Once server rebooted validate services and Make sure all the DBs are up as per the Initial vaidations and proceed the parameters change
+############################################################################################################################################
+
+Login to database and perform the changes below 
+
+. oraenv
+DV745WIV
+
+a) Take the backup of spfile
+sho parameter spfile;
+Create pfile='/u01/app/oracle/initDBDV745WIV_B4CHG0108168.ora' from spfile;
+
+
+b) Alter the PGA, SGA & Other values: 
+ALTER SYSTEM SET SGA_MAX_SIZE = 22938M SCOPE=SPFILE;		
+ALTER SYSTEM SET SGA_TARGET = 22938M SCOPE=SPFILE;	
+ALTER SYSTEM SET PGA_AGGREGATE_TARGET = 3277M SCOPE=SPFILE;
+
+   
+c) Shutdown the Database DV745WIV
+$ srvctl status database -d DV745WIV
+$ srvctl stop database -d DV745WIV
+$ srvctl status database -d DV745WIV
+
+   
+d) Startup the Database DV745WIV
+$ srvctl status database -d DV745WIV
+$ srvctl start database -d DV745WIV
+$ srvctl status database -d DV745WIV
+
+
+e) After oracle services are up validate SGA/PGA values using the queries at validate section above.
+
+
+
+f) Place scripts hugepages_settings.sh & main.sh inside /tmp folder and give 755 permission
+Execute ./main.sh script and it will create a file with name "sysctl_limits.txt" inside /tmp 
+
+-- > cat sysctl_limits.txt
+
+
+
+
+
+g) Bring down services and Provide sysctl_limits.txt values to Unix team to set at KERNEL level and restart the server.
+
+Switch to root user
+# crsctl check has
+# crsctl stat res -t
+# crsctl stop has
+
+ps -ef|grep ora
+
+
+h) Check DB services have come up and SGA/PGA are reflecting correctly using the script at validate section
+#####################################################################################################################################
+
+
+#####################################################################################################################################
+4.	Inform app team to bring up application services and validate
+#####################################################################################################################################
+
+
+
+
+#####################################################################################################################################
+Test Results: 
+#####################################################################################################################################
+Completed as a part Test task
+#####################################################################################################################################
+
+
+#####################################################################################################################################   
+Verification steps:
+##################################################################################################################################### 
+Once UNIX team sets the huge pages and reboots server verify
+- DB Instances are up
+- State of DB Services  : ps -ef|grep smon
+- Listener service is up and running : ps -ef|grep lsnr
+- huge pages is getting used (alert log & cat /proc/meminfo)
+- sga/pga changes on the database nodes
+##################################################################################################################################### 
+
+
+##################################################################################################################################### 
+Rool back steps:
+##################################################################################################################################### 
+ - Bring down the applications and DB services
+ - we will roll back sga and other parameter values using backup pfile.
+ - unix team will set old huge pages values.
+ - Bring up the DB services and applications
+##################################################################################################################################### 
+
+
+
+Customer/Project/Infra Approval:  PM approvals attached
+
+Implementation Teams & who will perform:  DBA & Unix Support, VMware & App support
+
+Downtime required: Yes 
+
+Business Justification: TO improve the DB performance for job execution
+
+------
+

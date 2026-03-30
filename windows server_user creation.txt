@@ -1,0 +1,303 @@
+set oracle_sid=dbname
+sqlplus / as sysdba
+
+SQL> set lines 1000 pages 1000
+SQL> col USERNAME for a30
+SQL> col GRANTEE for a30
+SQL> col GRANTED_ROLE for a30
+SQL> col owner for a30
+SQL> select username,account_status,default_tablespace,temporary_tablespace,crea
+ted from dba_users where username in ('KVALLEJO');
+
+USERNAME                       ACCOUNT_STATUS                   DEFAULT_TABLESPA
+CE             TEMPORARY_TABLESPACE           CREATED
+------------------------------ -------------------------------- ----------------
+-------------- ------------------------------ ---------
+KVALLEJO                       OPEN                             USERS
+               TEMP                           14-APR-24
+
+SQL> select * from dba_role_privs where grantee in ('KVALLEJO');
+
+GRANTEE                        GRANTED_ROLE                   ADM DEF
+------------------------------ ------------------------------ --- ---
+KVALLEJO                       CONNECT                        NO  YES
+KVALLEJO                       IX_ROLE_PRODUCT_EDITOR         NO  YES
+KVALLEJO                       IX_ROLE_CLUSTER_AUTHOR         NO  YES
+KVALLEJO                       IX_ROLE_STORE_REVIEWER         NO  YES
+KVALLEJO                       IX_ROLE_CLUSTER_ADMIN          NO  YES
+KVALLEJO                       IX_ROLE_EIAPROJECT_REVIEWER    NO  YES
+KVALLEJO                       IX_ROLE_STORE_EDITOR           NO  YES
+KVALLEJO                       IX_ROLE_ASSORTMENT_AUTHOR      NO  YES
+KVALLEJO                       IX_ROLE_PLANOGRAM_AUTHOR       NO  YES
+KVALLEJO                       IX_ROLE_PRODUCT_AUTHOR         NO  YES
+KVALLEJO                       IX_ROLE_SYSTEM_REVIEWER        NO  YES
+KVALLEJO                       IX_ROLE_FLOORPLAN_AUTHOR       NO  YES
+KVALLEJO                       IX_ROLE_PRONET_REVIEWER        NO  YES
+KVALLEJO                       IX_ROLE_ASSORTMENT_ADMIN       NO  YES
+
+14 rows selected.
+
+SQL>
+SQL> select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME='
+KVALLEJO';
+
+USERNAME                       AUTHENTI CREATED
+------------------------------ -------- ---------
+KVALLEJO                       PASSWORD 14-APR-24
+
+SQL> SELECT username, 'CREATE USER '||username||' '||        DECODE(password, 'E
+XTERNAL', 'IDENTIFIED EXTERNALLY',               'IDENTIFIED BY VALUES '''||pass
+word||''' ') lne,        'DEFAULT TABLESPACE '||default_tablespace lne,        '
+TEMPORARY TABLESPACE '||temporary_tablespace lne,        'PROFILE '||profile||';
+' lne   FROM DBA_USERS  WHERE USERNAME in ('&username') order by 1;
+Enter value for username: KVALLEJO
+old   1: SELECT username, 'CREATE USER '||username||' '||        DECODE(password
+, 'EXTERNAL', 'IDENTIFIED EXTERNALLY',               'IDENTIFIED BY VALUES '''||
+password||''' ') lne,        'DEFAULT TABLESPACE '||default_tablespace lne,
+   'TEMPORARY TABLESPACE '||temporary_tablespace lne,        'PROFILE '||profile
+||';' lne   FROM DBA_USERS  WHERE USERNAME in ('&username') order by 1
+new   1: SELECT username, 'CREATE USER '||username||' '||        DECODE(password
+, 'EXTERNAL', 'IDENTIFIED EXTERNALLY',               'IDENTIFIED BY VALUES '''||
+password||''' ') lne,        'DEFAULT TABLESPACE '||default_tablespace lne,
+   'TEMPORARY TABLESPACE '||temporary_tablespace lne,        'PROFILE '||profile
+||';' lne   FROM DBA_USERS  WHERE USERNAME in ('KVALLEJO') order by 1
+
+USERNAME                       LNE
+                                                 LNE
+                   LNE                                                 LNE
+------------------------------ -------------------------------------------------
+------------------------------------------------ -------------------------------
+------------------ --------------------------------------------------- ---------
+------------------------------
+KVALLEJO                       CREATE USER KVALLEJO IDENTIFIED BY VALUES ''
+                                                 DEFAULT TABLESPACE USERS
+                   TEMPORARY TABLESPACE TEMP                           PROFILE D
+EFAULT;
+
+SQL> CREATE USER EELIZONDO IDENTIFIED BY EXTERNALLY DEFAULT TABLESPACE USERS TEM
+PORARY TABLESPACE TEMP PROFILE DEFAULT;
+
+User created.
+
+SQL> select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME='
+EELIZONDO';
+
+USERNAME                       AUTHENTI CREATED
+------------------------------ -------- ---------
+EELIZONDO                      PASSWORD 22-MAY-25
+
+SQL> drop user EELIZONDO cascade;
+
+User dropped.
+
+SQL> CREATE USER EELIZONDO IDENTIFIED EXTERNALLY DEFAULT TABLESPACE USERS TEMPOR
+ARY TABLESPACE TEMP PROFILE DEFAULT;
+
+User created.
+
+SQL> select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME='
+EELIZONDO';
+
+USERNAME                       AUTHENTI CREATED
+------------------------------ -------- ---------
+EELIZONDO                      EXTERNAL 22-MAY-25
+
+SQL>
+SQL> CREATE USER DHERNANDEZ IDENTIFIED EXTERNALLY DEFAULT TABLESPACE USERS TEMPO
+RARY TABLESPACE TEMP PROFILE DEFAULT;
+
+User created.
+
+SQL>
+SQL> select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME='
+DHERNANDEZ';
+
+USERNAME                       AUTHENTI CREATED
+------------------------------ -------- ---------
+DHERNANDEZ                     EXTERNAL 22-MAY-25
+
+SQL> GRANT CONNECT TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_ASSORTMENT_ADMIN TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_ASSORTMENT_AUTHOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_CLUSTER_ADMIN TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_CLUSTER_AUTHOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_EIAPROJECT_REVIEWER TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_FLOORPLAN_AUTHOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PLANOGRAM_AUTHOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRODUCT_AUTHOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRODUCT_EDITOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRONET_REVIEWER TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_STORE_EDITOR TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_STORE_REVIEWER TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_SYSTEM_REVIEWER TO EELIZONDO;
+
+Grant succeeded.
+
+SQL> ALTER USER EELIZONDO DEFAULT ROLE ALL;
+
+User altered.
+
+SQL>
+SQL>
+SQL> GRANT CONNECT TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_ASSORTMENT_ADMIN TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_ASSORTMENT_AUTHOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_CLUSTER_ADMIN TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_CLUSTER_AUTHOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_EIAPROJECT_REVIEWER TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_FLOORPLAN_AUTHOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PLANOGRAM_AUTHOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRODUCT_AUTHOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRODUCT_EDITOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_PRONET_REVIEWER TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_STORE_EDITOR TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_STORE_REVIEWER TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> GRANT IX_ROLE_SYSTEM_REVIEWER TO DHERNANDEZ;
+
+Grant succeeded.
+
+SQL> ALTER USER DHERNANDEZ DEFAULT ROLE ALL;
+
+User altered.
+
+SQL>
+SQL> set lines 1000 pages 1000
+SQL> col USERNAME for a30
+SQL> col GRANTEE for a30
+SQL> col GRANTED_ROLE for a30
+SQL> col owner for a30
+SQL> select username,account_status,default_tablespace,temporary_tablespace,crea
+ted from dba_users where username in ('DHERNANDEZ','EELIZONDO');
+
+USERNAME                       ACCOUNT_STATUS                   DEFAULT_TABLESPA
+CE             TEMPORARY_TABLESPACE           CREATED
+------------------------------ -------------------------------- ----------------
+-------------- ------------------------------ ---------
+DHERNANDEZ                     OPEN                             USERS
+               TEMP                           22-MAY-25
+EELIZONDO                      OPEN                             USERS
+               TEMP                           22-MAY-25
+
+SQL> select * from dba_role_privs where grantee in ('DHERNANDEZ','EELIZONDO');
+
+GRANTEE                        GRANTED_ROLE                   ADM DEF
+------------------------------ ------------------------------ --- ---
+DHERNANDEZ                     IX_ROLE_CLUSTER_ADMIN          NO  YES
+DHERNANDEZ                     IX_ROLE_PLANOGRAM_AUTHOR       NO  YES
+EELIZONDO                      IX_ROLE_PLANOGRAM_AUTHOR       NO  YES
+DHERNANDEZ                     IX_ROLE_PRODUCT_AUTHOR         NO  YES
+EELIZONDO                      IX_ROLE_ASSORTMENT_ADMIN       NO  YES
+DHERNANDEZ                     IX_ROLE_CLUSTER_AUTHOR         NO  YES
+DHERNANDEZ                     IX_ROLE_FLOORPLAN_AUTHOR       NO  YES
+EELIZONDO                      IX_ROLE_ASSORTMENT_AUTHOR      NO  YES
+EELIZONDO                      IX_ROLE_EIAPROJECT_REVIEWER    NO  YES
+EELIZONDO                      IX_ROLE_PRODUCT_EDITOR         NO  YES
+DHERNANDEZ                     IX_ROLE_STORE_EDITOR           NO  YES
+EELIZONDO                      IX_ROLE_STORE_EDITOR           NO  YES
+DHERNANDEZ                     IX_ROLE_SYSTEM_REVIEWER        NO  YES
+EELIZONDO                      IX_ROLE_SYSTEM_REVIEWER        NO  YES
+DHERNANDEZ                     IX_ROLE_ASSORTMENT_ADMIN       NO  YES
+DHERNANDEZ                     IX_ROLE_ASSORTMENT_AUTHOR      NO  YES
+EELIZONDO                      IX_ROLE_CLUSTER_AUTHOR         NO  YES
+EELIZONDO                      IX_ROLE_FLOORPLAN_AUTHOR       NO  YES
+EELIZONDO                      IX_ROLE_PRODUCT_AUTHOR         NO  YES
+EELIZONDO                      IX_ROLE_CLUSTER_ADMIN          NO  YES
+DHERNANDEZ                     IX_ROLE_EIAPROJECT_REVIEWER    NO  YES
+EELIZONDO                      IX_ROLE_PRONET_REVIEWER        NO  YES
+EELIZONDO                      IX_ROLE_STORE_REVIEWER         NO  YES
+DHERNANDEZ                     CONNECT                        NO  YES
+EELIZONDO                      CONNECT                        NO  YES
+DHERNANDEZ                     IX_ROLE_PRONET_REVIEWER        NO  YES
+DHERNANDEZ                     IX_ROLE_STORE_REVIEWER         NO  YES
+DHERNANDEZ                     IX_ROLE_PRODUCT_EDITOR         NO  YES
+
+28 rows selected.
+
+SQL> select USERNAME,AUTHENTICATION_TYPE,CREATED from dba_users where USERNAME i
+n ('DHERNANDEZ','EELIZONDO');
+
+USERNAME                       AUTHENTI CREATED
+------------------------------ -------- ---------
+DHERNANDEZ                     EXTERNAL 22-MAY-25
+EELIZONDO                      EXTERNAL 22-MAY-25
+
+SQL>
+SQL>

@@ -1,0 +1,100 @@
+set linesize 1000 pagesize 0 feedback on trimspool on
+with
+hwm as (
+  -- get highest block id from each datafiles ( from x$ktfbue as we don't need all joins from dba_extents )
+  select /*+ materialize */ ktfbuesegtsn ts#,ktfbuefno relative_fno,max(ktfbuebno+ktfbueblks-1) hwm_blocks
+  from sys.x$ktfbue group by ktfbuefno,ktfbuesegtsn
+),
+hwmts as (
+  -- join ts# with tablespace_name
+  select name tablespace_name,relative_fno,hwm_blocks
+  from hwm join v$tablespace using(ts#)
+),
+hwmdf as (
+  -- join with datafiles, put 5M minimum for datafiles with no extents
+  select file_name,nvl(hwm_blocks*(bytes/blocks),5*1024*1024) hwm_bytes,bytes,autoextensible,maxbytes
+  from hwmts right join dba_data_files using(tablespace_name,relative_fno)
+)
+select
+case when autoextensible='YES' and maxbytes>=bytes
+then -- we generate resize statements only if autoextensible can grow back to current size
+  '/* reclaim '||to_char(ceil((bytes-hwm_bytes)/1024/1024),999999)
+   ||'M from '||to_char(ceil(bytes/1024/1024),999999)||'M */ '
+   ||'alter database datafile '''||file_name||''' resize '||ceil(hwm_bytes/1024/1024)||'M;'
+else -- generate only a comment when autoextensible is off
+  '/* reclaim '||to_char(ceil((bytes-hwm_bytes)/1024/1024),999999)
+   ||'M from '||to_char(ceil(bytes/1024/1024),999999)
+   ||'M after setting autoextensible maxsize higher than current size for file '
+   || file_name||' */'
+end SQL
+from hwmdf
+where
+bytes-hwm_bytes>1024*1024 -- resize only if at least 1MB can be reclaimed
+order by bytes-hwm_bytes desc;
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.338.1070611943' resize 27444M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.362.1089633285' resize 15188M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.343.1070611981' resize 13558M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.340.1070611971' resize 12590M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.366.1091298823' resize 6324M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.365.1091298819' resize 6504M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.326.1062390177' resize 21396M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.367.1091298829' resize 6700M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.344.1070611983' resize 13440M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.335.1068039249' resize 17773M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.327.1062390251' resize 21344M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.328.1062390287' resize 21788M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.325.1057819649' resize 22748M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.323.1057819631' resize 22580M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.324.1057819641' resize 24528M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.319.1057207297' resize 27048M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.341.1070611975' resize 12724M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.342.1070611979' resize 13208M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.368.1095048527' resize 4264M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.330.1064318837' resize 29352M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.380.1099382015' resize 3272M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.381.1099382019' resize 3408M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.358.1086664757' resize 25084M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_excel_data.444.1135177413' resize 79M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.452.1141878745' resize 5M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.372.1096880539' resize 12868M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/sysaux.281.1025713963' resize 27228M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_ac_data.273.1002536771' resize 26292M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.320.1057207303' resize 29952M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.360.1086664765' resize 26588M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.359.1086664761' resize 27388M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.332.1066267409' resize 30020M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.361.1086664769' resize 26796M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.369.1095048531' resize 5048M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.321.1057207321' resize 30136M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.453.1141879103' resize 516M;
+alter database datafile '+DATA_DG1/PGGBTMPD/users01.dbf' resize 2340M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_ac_data.429.1126313199' resize 3132M;
+alter database datafile '+DATA_DG1/PGGBTMPD/system01.dbf' resize 1043M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.373.1096880551' resize 13660M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/edi_report_pggb_data.374.1096880591' resize 13856M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.448.1140251567' resize 1012M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.447.1140251109' resize 1012M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.378.1099381933' resize 18100M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.375.1099381921' resize 18092M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/fmx_pggb_data.371.1095048553' resize 21852M;
+alter database datafile '+DATA_DG1/PGGBTMPD/DATAFILE/pggb_custabpp_4pl_data.370.1095048535' resize 5572M
+
+
+
+Suman Koduru

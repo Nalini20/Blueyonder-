@@ -1,0 +1,107 @@
+to check the datafiles available in the particular tablespace:
+
+set pages 999 lines 222
+col FILE_NAME for a70
+select file_name,bytes/1024/1024/1024,autoextensible,maxbytes/1024/1024/1024 from dba_data_files where tablespace_name='AAMDATA' order by file_id;
+=============================================================================================================================================================
+to check ASM disk size:
+
+select GROUP_NUMBER,NAME,TOTAL_MB/1024,FREE_MB/1024 from v$asm_diskgroup;
+
+to check ASM disk size[in GB]:
+
+set lines 300
+select name,state,total_mb/1024 TOTAL_GB ,free_mb/1024 FREE_GB, ((free_mb/total_mb)*100) " %FREE ", 100-((free_mb/total_mb)*100) "%USED" from v$asm_diskgroup;
+=================================================================================================================================================================
+to check free percentage in tablespace:
+
+set pagesize 1000
+column tablespace_name heading "Tablespace";
+select tablespace_name, case when max_bytes > total_bytes
+then
+round((100*(free_bytes+(max_bytes-total_bytes))/max_bytes),2)
+else round((100*free_bytes / total_bytes),2)
+end as freepercent
+from (select tablespace_name,
+max_bytes,
+total_bytes,
+nvl(free_bytes, 0) as free_bytes
+from (select tablespace_name,
+sum(nvl(maxbytes,0)) as max_bytes,
+sum(nvl(bytes,0)) as total_bytes
+from (select tablespace_name,
+case when maxbytes = 0
+then bytes
+else maxbytes
+end as maxbytes,
+bytes
+from dba_data_files)
+group by tablespace_name),(select tablespace_name fs_ts_name,
+sum(nvl(bytes, 0)) free_bytes
+from dba_free_space
+group by tablespace_name)
+where tablespace_name = fs_ts_name (+)
+order by tablespace_name )
+order by 2 desc;
+
+**********************************************************************
+
+SET LINESIZE 200 PAGES 200
+COLUMN TABLESPACE FORMAT A25
+select    t.tablespace,
+        t.totalspace as " Totalspace(MB)",
+        round((t.totalspace-fs.freespace),2) as "Used Space(MB)",
+        fs.freespace as "Freespace(MB)",
+        round(((t.totalspace-fs.freespace)/t.totalspace)*100,2) as "% Used",
+        round((fs.freespace/t.totalspace)*100,2) as "% Free"
+from     (
+            select    round(sum(d.bytes)/(1024*1024)) as totalspace,
+                    d.tablespace_name tablespace
+            from     dba_data_files d
+            group by d.tablespace_name
+        ) t,
+        (
+            select    round(sum(f.bytes)/(1024*1024)) as freespace,
+                    f.tablespace_name tablespace
+            from     dba_free_space f
+            group by f.tablespace_name
+        ) fs
+where     t.tablespace=fs.tablespace
+order by t.tablespace;
+=======================================================================================================================================================
+to add datafile in the normal mount point tablespace:
+
+alter tablespace WWFDATA add datafile '/u03/oradata/PIMPR4DB/WWFDATA06.dbf' size 1028m autoextend on next 128m maxsize 30g;
+
+=======================================================================================================================================================
+to add datafile in the ASM Disk group:  
+
+alter tablespace UNDOTBS1 add datafile '+DATA_DG1' size 1g autoextend on maxsize 30g;
+
+======================================================================================================================================================
+to check the tablespace is BIGFILE:
+
+1)select TABLESPACE_NAME,STATUS,BIGFILE from dba_TABLESPACES where TABLESPACE_NAME='BATCHDATA';
+
+**************************************
+
+2)SELECT tablespace_name, bigfile FROM dba_tablespaces;
+=====================================================================================================================================================
+to add tablespace size on bigfile tablespace
+
+alter database datafile '+DATA_DG1/DBUBVE7S/DATAFILE/batchdata.277.1067512049' autoextend on maxsize 350G;
+=================================================================================================================================================
+DDL command to check how tablespace is created:(imp)
+
+set long 1000
+select dbms_metadata.get_ddl('TABLESPACE','BATCHDATA') from dual;
+=============================================================================================================================================
+to create Big file tablespace on Azure DB server:
+
+CREATE  bigfile TABLESPACE "I2TM_DATA" DATAFILE '+DATA_DG1' SIZE 5g AUTOEXTEND ON NEXT 1g MAXSIZE 63488M LOGGING ONLINE PERMANENT BLOCKSIZE 16384 
+EXTENT MANAGEMENT LOCAL AUTOALLOCATE DEFAULT NOCOMPRESS  SEGMENT SPACE MANAGEMENT AUTO;
+
+===============================================================================================================================================
+to create normal TABLESPACE:
+
+CREATE TABLESPACE MIRSTGDATA  DATAFILE '/u03/oradata/MEJMODEV/MIRSTGDATA_01.dbf' SIZE 1G AUTOEXTEND ON MAXSIZE 30G;

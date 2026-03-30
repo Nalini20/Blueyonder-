@@ -1,0 +1,125 @@
+To check the spfile or both
+
+SELECT name, value, issys_modifiable
+FROM v$parameter
+WHERE name IN ('max_pdbs', 'CURSOR_SHARING', 'LOG_BUFFER', 'result_cache_max_size', 'SHARED_POOL_RESERVED_SIZE', 'streams_pool_size', 'UNDO_RETENTION');
+
+Implementation Steps:
+ 
+1)Disable monitors
+2)Bring down applicaiton services.
+3)Log Into database server DLADSTSTDB2V.jdadelivers.com/ADSTS2DB
+4)Take the backup of pfile
+ 
+Login as oracle user
+sqlplus / as sysdba
+create pfile='/u01/app/oracle/init_CHG0136706.ora' from spfile;
+ 
+5)Alter the below parameters
+ ALTER SYSTEM SET processes = 5000 SCOPE=spfile;
+ 
+ 
+6)Bring down and bring up oracle services to reflect new parameters.
+ 
+shutdown immediate;
+ 
+7)Once database restarted validate database services and parameter values (It should reflect new parameter values)
+ 
+SQL> show parameter processes
+
+ ALTER SYSTEM SET CURSOR_SHARING=EXACT SCOPE=BOTH;
+ALTER SYSTEM SET UNDO_RETENTION = 18000 SCOPE=BOTH;
+ALTER SYSTEM SET SHARED_POOL_RESERVED_SIZE=395942297 SCOPE=SPFILE;
+ALTER SYSTEM SET LOG_BUFFER=51732480 SCOPE=SPFILE;
+ 
+ 
+6)Bring down and bring up oracle services to reflect new parameters.
+ 
+srvctl status database -d PR9PMVLH -v
+ 
+srvctl stop  database -d PR9PMVLH -v
+ 
+srvctl start  database -d PR9PMVLH -v
+ 
+srvctl status database -d PR9PMVLH -v
+ 
+7)Once database restarted validate database services and parameter values (It should reflect new parameter values)
+ 
+SQL> show parameter CURSOR_SHARING
+ 
+SQL> show parameter UNDO_RETENTION
+ 
+SQL> show parameter SHARED_POOL_RESERVED_SIZE
+ 
+SQL> show parameter LOG_BUFFER
+ 
+Roll back steps:
+##########################################################
+- Bring down the applications
+ 
+- we will roll back the old DB parameters values.
+ 
+SQL> show parameter CURSOR_SHARING
+ 
+NAME                                 TYPE                             VALUE
+------------------------------------ -------------------------------- ------------------------------
+cursor_sharing                       string                           FORCE
+SQL> show parameter UNDO_RETENTION
+ 
+NAME                                 TYPE                             VALUE
+------------------------------------ -------------------------------- ------------------------------
+undo_retention                       integer                          1800
+ 
+SQL> show parameter SHARED_POOL_RESERVED_SIZE
+ 
+NAME                                 TYPE                             VALUE
+------------------------------------ -------------------------------- ------------------------------
+shared_pool_reserved_size            big integer                      128M
+SQL> show parameter LOG_BUFFER
+ 
+NAME                                 TYPE                             VALUE
+------------------------------------ -------------------------------- ------------------------------
+log_buffer                           big integer                      50488K
+SQL>
+ 
+ALTER SYSTEM SET CURSOR_SHARING=FORCE SCOPE=BOTH;
+ALTER SYSTEM SET UNDO_RETENTION = 1800;
+ALTER SYSTEM SET SHARED_POOL_RESERVED_SIZE=128M SCOPE=SPFILE;
+ALTER SYSTEM SET LOG_BUFFER=50488K SCOPE=SPFILE;
+ 
+Roll back steps:
+##########################################################
+- Bring down the applications
+ 
+- we will roll back the old DB parameters values.
+ 
+SQL> show parameter processes
+ 
+ 
+ALTER SYSTEM SET processes = 4000 SCOPE=SPFILE;
+ 
+- Stop and Start the DB services and applications services.
+
+
+===================================
+
+
+DLMBANTSTDB11V.JDADELIVERS.COM
+10.25.108.12	DB server
+dlmbantstdb11v.jdadelivers.com
+
+MBANTSD1
+MBANTSR1
+
+DLMBANTSTDB11V.JDADELIVERS.COM	10.25.108.12	DB server
+
+
+dlmbantstdb11v
+
+new host === DLMBANPRDDB11V.JDADELIVERS.COM
+
+
+SELECT name, value, issys_modifiable
+FROM v$parameter
+WHERE name IN ('processes');
+
